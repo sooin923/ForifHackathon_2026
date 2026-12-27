@@ -1,13 +1,16 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, Modal, Text, View } from 'react-native';
 import { Action, Field, Heading, Screen, Status, ui } from '@/components/primitives';
 import { RecipeContent, RecipeListEntry } from '@/components/recipe-content';
 import { IngredientIcon } from '@/components/ingredient-icon';
-import { api, errorMessage, recipeSource, type Recipe, type RecipeDraft, type RecipeSummary } from '@/lib/api';
+import { AnalysisList } from '@/components/analysis-list';
+import { api, errorMessage, recipeSource, type Analysis, type Recipe, type RecipeDraft, type RecipeSummary } from '@/lib/api';
+import { createDraftSaver } from '@/lib/draft-saver';
 
 import { CATEGORIES, categoryOf, type Category } from '@/lib/recipe-category';
 
+const POLL_MS = 4000;
 type Filter = 'all' | 'public' | 'user';
 const emptyDraft: RecipeDraft = { title: '', ingredients: [{ name: '', amount: null, food_id: null }], steps: [{ order_no: 1, description: '' }], schedule_steps: [] };
 
@@ -36,6 +39,12 @@ export default function RecipesScreen() {
   const [invalidated, setInvalidated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [writeError, setWriteError] = useState('');
+  const [analyses, setAnalyses] = useState<Analysis[]>([]);
+  const [analysisError, setAnalysisError] = useState('');
+  const [analysisId, setAnalysisId] = useState<number | null>(null); // 지금 고치고 있는 분석. 직접 작성이면 null
+  const [unsaved, setUnsaved] = useState(false); // 닫을 때 임시 저장에 실패함
+  const [saver] = useState(() => createDraftSaver<RecipeDraft>(api.saveDraft));
+  const analysesRequest = useRef(0);
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -43,6 +52,25 @@ export default function RecipesScreen() {
     finally { setLoading(false); }
   }, []);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const loadAnalyses = useCallback(async () => {
+    const request = ++analysesRequest.current; // 늦게 온 옛 응답은 버린다
+    try { const list = await api.analyses(); if (request === analysesRequest.current) { setAnalyses(list); setAnalysisError(''); } }
+    catch (e) { if (request === analysesRequest.current) setAnalysisError(errorMessage(e)); }
+  }, []);
+  const analyzing = analyses.some(a => a.status === 'running');
+  useFocusEffect(useCallback(() => { void loadAnalyses(); }, [loadAnalyses]));
+  useFocusEffect(useCallback(() => {
+    if (!analyzing) return;
+    const timer = setInterval(() => void loadAnalyses(), POLL_MS);
+    return () => clearInterval(timer);
+  }, [analyzing, loadAnalyses]));
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') void loadAnalyses();
+      else saver.flush().catch(() => {}); // 앱을 벗어나기 전에 고치던 내용을 저장한다
+    });
+    return () => subscription.remove();
+  }, [loadAnalyses, saver]);
   const filtered = useMemo(() => recipes.filter(r => (filter === 'all' || (filter === 'user' ? recipeSource(r) === 'user' : recipeSource(r) !== 'user')) && (category === null || categoryOf(r.category) === category) && r.title.toLowerCase().includes(query.trim().toLowerCase())), [recipes, filter, category, query]);
 
   async function openDetail(id: string) {
@@ -60,21 +88,51 @@ export default function RecipesScreen() {
     catch (e) { setRagError(errorMessage(e)); }
     finally { setRagBusy(false); }
   }
-  function beginRegister() { setRegistering(true); setDraft(null); setInvalidated(false); setWriteError(''); setInput(''); setMode('text'); }
+  function beginRegister() { setRegistering(true); setDraft(null); setAnalysisId(null); setUnsaved(false); setInvalidated(false); setWriteError(''); setInput(''); setMode('text'); }
   async function analyze() {
     if (!input.trim() || busy) return;
     if (mode === 'url' && !/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/|youtu\.be\/)/i.test(input.trim())) { setWriteError('YouTube 영상 URL을 입력해 주세요.'); return; }
     setBusy(true); setWriteError('');
     try {
-      const result = await api.analyze(mode, input.trim());
-      if (!result || typeof result.title !== 'string' || !Array.isArray(result.ingredients) || !Array.isArray(result.steps)) throw new Error('분석 응답의 레시피 형식이 올바르지 않습니다.');
-      setDraft({ ...result, schedule_steps: result.schedule_steps ?? [] }); setInvalidated(false);
+      await api.startAnalysis(mode, input.trim());
+      setRegistering(false);
+      await loadAnalyses();
     } catch (e) { setWriteError(errorMessage(e)); }
     finally { setBusy(false); }
+  }
+  async function openAnalysis(id: number) {
+    if (busy) return;
+    setBusy(true); setAnalysisError('');
+    try {
+      const { draft: found } = await api.analysis(id);
+      if (!found) throw new Error('분석 결과가 없습니다.');
+      beginRegister(); setAnalysisId(id); setDraft(found);
+    } catch (e) { setAnalysisError(errorMessage(e)); }
+    finally { setBusy(false); }
+  }
+  async function changeAnalysis(change: (id: number) => Promise<unknown>, id: number) {
+    if (busy) return;
+    setBusy(true); setAnalysisError('');
+    try { await change(id); await loadAnalyses(); }
+    catch (e) { setAnalysisError(errorMessage(e)); }
+    finally { setBusy(false); }
+  }
+  async function closeRegister() {
+    if (busy) return;
+    if (analysisId !== null && !unsaved) {
+      setBusy(true); setWriteError('');
+      try { await saver.flush(); }
+      catch (e) { setUnsaved(true); setWriteError(`고친 내용을 임시 저장하지 못했습니다.\n${errorMessage(e)}`); return; }
+      finally { setBusy(false); }
+      void loadAnalyses();
+    }
+    saver.discard();
+    setRegistering(false);
   }
   function edit(next: RecipeDraft, structural = false) {
     if (structural && next.schedule_steps.length) { setInvalidated(true); next = { ...next, schedule_steps: [] }; }
     setDraft(next);
+    if (analysisId !== null) { setUnsaved(false); saver.change(analysisId, next); }
   }
   async function save() {
     if (!draft || busy) return;
@@ -82,7 +140,9 @@ export default function RecipesScreen() {
     if (!payload.title || !payload.ingredients.length || !payload.steps.length) { setWriteError('메뉴명, 재료, 조리 방법을 하나 이상 입력해 주세요.'); return; }
     setBusy(true); setWriteError('');
     try {
-      const saved = await api.saveRecipe(payload);
+      await saver.flush().catch(() => {}); // 보내는 중인 임시 저장이 있으면 끝난 뒤에 저장한다
+      const saved = await api.saveRecipe(payload, analysisId);
+      saver.discard(); void loadAnalyses();
       setRegistering(false); setDraft(null); setFilter('user'); setCategory(null); setQuery(''); setRagMode(false); setLimit(30);
       await load(); await openDetail(saved.id);
     } catch (e) { setWriteError(errorMessage(e)); }
@@ -92,6 +152,8 @@ export default function RecipesScreen() {
   return <>
     <Screen title="레시피북">
       <Action primary label="레시피 등록" onPress={beginRegister} />
+      <AnalysisList analyses={analyses} error={analysisError} busy={busy} onOpen={id => void openAnalysis(id)}
+        onRetry={id => void changeAnalysis(api.retryAnalysis, id)} onDelete={id => void changeAnalysis(api.deleteAnalysis, id)} />
       <View style={ui.wrap}>
         <Action label="레시피 검색" selected={!ragMode} onPress={() => setRagMode(false)} />
         <Action label="보유 재료로 추천" selected={ragMode} onPress={() => setRagMode(true)} />
@@ -121,10 +183,10 @@ export default function RecipesScreen() {
         {detail ? <RecipeContent key={detail.id} recipe={detail} /> : null}
       </Screen>
     </Modal>
-    <Modal visible={registering} animationType="slide" onRequestClose={() => { if (!busy) setRegistering(false); }}>
+    <Modal visible={registering} animationType="slide" onRequestClose={() => void closeRegister()}>
       <Screen safeBottom title={draft ? '레시피 확인' : '레시피 등록'} footer={<View style={ui.section}>
-        {draft ? <Action primary label={busy ? '저장 중…' : '저장'} disabled={busy} onPress={() => void save()} /> : <Action primary label={busy ? '분석 중…' : 'AI 분석'} disabled={busy || !input.trim()} onPress={() => void analyze()} />}
-        <Action label="닫기" disabled={busy} onPress={() => setRegistering(false)} />
+        {draft ? <Action primary label={busy ? '저장 중…' : '저장'} disabled={busy} onPress={() => void save()} /> : <Action primary label={busy ? '보내는 중…' : 'AI 분석'} disabled={busy || !input.trim()} onPress={() => void analyze()} />}
+        <Action label={unsaved ? '저장하지 않고 닫기' : analysisId !== null ? '나중에 이어서 하기' : '닫기'} disabled={busy} onPress={() => void closeRegister()} />
       </View>}>
         <Status error={writeError} />
         {!draft ? <>
@@ -133,6 +195,7 @@ export default function RecipesScreen() {
             <Action label="YouTube URL" selected={mode === 'url'} disabled={busy} onPress={() => { setMode('url'); setInput(''); }} />
           </View>
           <Field multiline={mode === 'text'} placeholder={mode === 'text' ? '레시피 원문을 붙여넣으세요.' : 'YouTube 영상 링크'} value={input} onChangeText={setInput} editable={!busy} autoCapitalize="none" />
+          <Text style={ui.muted}>분석은 서버에서 진행됩니다. 기다리지 않고 다른 화면을 보거나 앱을 꺼도 됩니다.</Text>
           <Action label="직접 작성" disabled={busy} onPress={() => { setDraft({ ...emptyDraft, ingredients: emptyDraft.ingredients.map(i => ({ ...i })), steps: emptyDraft.steps.map(s => ({ ...s })) }); setWriteError(''); }} />
         </> : <>
           <Heading>메뉴명</Heading>
@@ -151,8 +214,8 @@ export default function RecipesScreen() {
             <Action label="삭제" disabled={busy} onPress={() => edit({ ...draft, steps: draft.steps.filter((_, j) => j !== index) }, true)} />
           </View>)}
           <Action label="단계 추가" disabled={busy} onPress={() => edit({ ...draft, steps: [...draft.steps, { order_no: draft.steps.length + 1, description: '' }] }, true)} />
-          {invalidated ? <Text style={ui.muted}>재료 또는 조리 방법을 수정하여 기존 순서표용 단계는 제외됩니다. 수정된 내용은 일반 레시피로 저장됩니다.</Text> : null}
-          {draft.schedule_steps.length ? <Text style={ui.muted}>조리 순서 계산용 단계 {draft.schedule_steps.length}개가 포함되어 있습니다.</Text> : <Text style={ui.muted}>조리 순서표용 단계가 없어 일반 레시피로 저장됩니다.</Text>}
+          {invalidated ? <Text style={ui.muted}>재료 또는 조리 방법을 수정하여 기존 순서표용 단계는 제외됩니다.</Text> : null}
+          {draft.schedule_steps.length ? <Text style={ui.muted}>조리 순서 계산용 단계 {draft.schedule_steps.length}개가 포함되어 있습니다.</Text> : <Text style={ui.muted}>저장하면 서버가 조리 순서표용 단계를 만듭니다. 만들기 전까지는 요리하기에 나오지 않습니다.</Text>}
         </>}
       </Screen>
     </Modal>

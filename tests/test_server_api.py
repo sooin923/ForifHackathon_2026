@@ -18,9 +18,9 @@ class TestServerApi(unittest.TestCase):
         with mock.patch.dict(os.environ, {"DATABASE_URL": "sqlite://"}):
             import db
         from fastapi import HTTPException
-        from routers import analyze, ingredients, recipes
+        from routers import analyses, analyze, ingredients, recipes
         from fastapi import BackgroundTasks
-        cls.analyze, cls.background = analyze, BackgroundTasks
+        cls.analyses, cls.analyze, cls.background = analyses, analyze, BackgroundTasks
         assert str(db.engine.url) == "sqlite://"
         cls.db, cls.error, cls.ingredients, cls.recipes = db, HTTPException, ingredients, recipes
 
@@ -94,6 +94,70 @@ class TestServerApi(unittest.TestCase):
             self.session.add(self.models.Food(id=i["food_id"], name=i["name"]))
         self.session.commit()
         self.assertEqual(self.save(**draft)["title"], "계란밥")
+
+    def test_background_analysis_can_be_resumed_and_saved(self):
+        api, db = self.analyses, self.session
+        jobs = []  # 뒤에서 돌 일을 모아 두고 원할 때 실행한다
+        thread = mock.Mock(side_effect=lambda target, args, daemon: mock.Mock(start=lambda: jobs.append((target, args))))
+        def finish():
+            target, args = jobs.pop(0)
+            target(*args)
+            db.expire_all()
+        start = lambda **body: api.start_analysis(self.analyze.AnalyzeIn(**body), db)
+        draft = {"title": "계란밥", "ingredients": [], "steps": [{"order_no": 1, "description": "굽는다"}],
+                 "schedule_steps": [self.step(1)]}
+
+        def fails(status, call, *args):
+            with self.assertRaises(self.error) as e:
+                call(*args)
+            self.assertEqual(e.exception.status_code, status)
+
+        with mock.patch.object(api.threading, "Thread", thread), \
+                mock.patch.object(api, "SessionLocal", self.db.SessionLocal), \
+                mock.patch.object(api, "analyze_recipe", return_value=draft) as analyze:
+            fails(422, lambda: start(url="https://example.com"))
+            self.assertEqual(api.list_analyses(db), [])
+
+            job = start(text="계란밥 만드는\n 법")
+            self.assertEqual((job["status"], job["preview"]), ("running", "계란밥 만드는 법"))
+            edited = self.recipes.RecipeIn(title="", steps=[{"order_no": 1, "description": "고침"}])
+            fails(409, api.save_draft, job["id"], edited, db)
+            fails(409, api.retry_analysis, job["id"], db)
+            finish()
+            self.assertEqual([(a["status"], a["title"]) for a in api.list_analyses(db)], [("ready", "계란밥")])
+            self.assertEqual(api.get_analysis(job["id"], db)["draft"]["schedule_steps"], [self.step(1)])
+
+            api.save_draft(job["id"], edited, db)  # 제목을 지운 채 나가도 임시 저장된다
+            db.expire_all()
+            saved = api.get_analysis(job["id"], db)["draft"]
+            self.assertEqual((saved["title"], saved["steps"][0]["description"]), ("", "고침"))
+
+            with self.assertRaises(self.error):  # 저장에 실패하면 분석은 남는다
+                self.save(title=" ", analysis_id=job["id"])
+            self.assertEqual(len(api.list_analyses(db)), 1)
+            self.save(analysis_id=job["id"])
+            self.assertEqual(api.list_analyses(db), [])
+            fails(409, lambda: self.save(analysis_id=job["id"]))  # 두 번 눌러도 레시피는 하나
+            self.assertEqual(db.query(self.models.Recipe).count(), 1)
+
+            analyze.side_effect = self.error(422, "레시피를 찾지 못했습니다")
+            job = start(url="https://youtu.be/abc")
+            finish()
+            failed = api.get_analysis(job["id"], db)
+            self.assertEqual((failed["status"], failed["error"], failed["draft"]), ("failed", "레시피를 찾지 못했습니다", None))
+            analyze.side_effect = None
+            self.assertEqual(api.retry_analysis(job["id"], db)["status"], "running")
+            fails(409, api.retry_analysis, job["id"], db)
+            api.delete_analysis(job["id"], db)
+            newer = start(text="새 글")
+            self.assertNotEqual(newer["id"], job["id"])
+            finish()  # 지운 작업의 결과는 버리고 새 작업에 넣지 않는다
+            self.assertEqual([a["status"] for a in api.list_analyses(db)], ["running"])
+
+            api.fail_interrupted(db)
+            db.expire_all()
+            self.assertEqual(api.get_analysis(newer["id"], db)["status"], "failed")
+            fails(404, api.get_analysis, 999, db)
 
     def test_valid_recipe_and_unknown_values_are_saved(self):
         saved = self.save(title=" 계란밥 ")

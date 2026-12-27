@@ -1,9 +1,11 @@
 """붙여 넣은 글 변환. 실제 OpenAI는 부르지 않는다."""
 import importlib.util
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 HAS_SERVER = all(importlib.util.find_spec(m) for m in ("fastapi", "sqlalchemy", "dotenv"))
@@ -13,7 +15,9 @@ HAS_SERVER = all(importlib.util.find_spec(m) for m in ("fastapi", "sqlalchemy", 
 class TestRecipeParse(unittest.TestCase):
     def test_steps_are_numbered_and_fresh_salmon_is_linked(self):
         sys.path[:0] = [str(ROOT / "server"), str(ROOT)]
-        from foods import find_food_id
+        # db를 처음 불러오는 테스트라면 다른 테스트도 메모리 DB를 쓰게 된다
+        with mock.patch.dict(os.environ, {"DATABASE_URL": "sqlite://"}):
+            from foods import find_food_id
         from recipe_parse import parse_text
         found = {"title": "연어장", "ingredients": [{"name": "생연어", "amount": "300g"}], "steps": ["끓인다", "식힌다"]}
         recipe = parse_text("글", requester=lambda text: found)

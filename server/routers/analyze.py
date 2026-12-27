@@ -43,8 +43,8 @@ def _draft(found, url):
             "embed_text": None, "source_url": url, "image_url": None, "schedule_steps": []}
 
 
-@router.post("/recipes/analyze")
-def analyze_recipe(body: AnalyzeIn):
+def check_input(body: AnalyzeIn):
+    """(text, url). 하나는 빈 문자열이다. 분석할 수 없는 입력이면 422."""
     text, url = (body.text or "").strip(), (body.url or "").strip()
     if bool(text) == bool(url):
         raise HTTPException(422, "text와 url 중 하나만 보내 주세요")
@@ -58,6 +58,12 @@ def analyze_recipe(body: AnalyzeIn):
             valid = False
         if not valid:
             raise HTTPException(422, "YouTube 영상 주소를 보내 주세요")
+    return text, url
+
+
+@router.post("/recipes/analyze")
+def analyze_recipe(body: AnalyzeIn):
+    text, url = check_input(body)
     try:
         recipe = _draft(_from_video(url) if url else parse_text(text), url or None)
         if not recipe["title"] or not recipe["steps"]:

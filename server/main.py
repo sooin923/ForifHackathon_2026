@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from db import Base, engine
 import models  # noqa: F401  (테이블 등록)
-from routers import ingredients, recipes, search, analyze, schedules
+from routers import analyses, ingredients, recipes, search, analyze, schedules
 
 Base.metadata.create_all(engine)
 from db import SessionLocal
@@ -20,6 +20,7 @@ from load_recipes import load_recipes
 with SessionLocal() as _db:
     seed_foods(_db)
     load_recipes(_db)
+    analyses.fail_interrupted(_db)
 
 
 def _warm_up():
@@ -47,5 +48,6 @@ def health():
 app.include_router(ingredients.router)
 app.include_router(search.router)
 app.include_router(analyze.router)
+app.include_router(analyses.router)
 app.include_router(recipes.router)
 app.include_router(schedules.router)
