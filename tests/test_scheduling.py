@@ -120,6 +120,7 @@ class PlannerTest(unittest.TestCase):
             s = steps[a["recipe_id"], a["step_no"]]
             self.assertEqual(a["end"] - a["start"], s["minutes"])
             self.assertEqual(a["burner"] is not None, s["uses_burner"])
+            self.assertEqual((a["cookware"], a["minutes_estimated"]), (s["cookware"], s["minutes_estimated"]))
             if s["continuous_from"]:
                 self.assertEqual(a["burner"], burner_of[a["recipe_id"], s["continuous_from"]])
             if a["burner"]:

@@ -206,16 +206,16 @@ search(query="간단한 국물 요리", have=[12, 31, 45], max_minutes=20, top_k
 {"recipe_ids": ["user_1", "mfds_123"], "burners": 2}
 ```
 
-`POST /schedules` 응답. start와 end는 시작 후 몇 분인지, burner는 화구 번호(불을 안 쓰면 null)이다. `is_prep` 단계는 시각 없이 `prep`에 할 순서대로 담고, `items`에는 넣지 않는다.
+`POST /schedules` 응답. start와 end는 시작 후 몇 분인지, burner는 화구 번호(불을 안 쓰면 null)이다. `is_prep` 단계는 시각 없이 `prep`에 할 순서대로 담고, `items`에는 넣지 않는다. `title`은 요리 이름, `cookware`는 조리도구(없으면 null)이다. `minutes_estimated`가 true면 앱에서 "예상 시간"으로 표시한다.
 
 ```json
 {
   "total_minutes": 18,
   "prep": [
-    {"recipe_id": "user_1", "step_no": 1, "description": "마늘 썰기", "minutes": 3, "needs_hands": true}
+    {"recipe_id": "user_1", "title": "파스타", "step_no": 1, "description": "마늘 썰기", "minutes": 3, "minutes_estimated": true, "cookware": null, "needs_hands": true}
   ],
   "items": [
-    {"recipe_id": "user_1", "step_no": 2, "description": "물 끓이기", "start": 0, "end": 10, "burner": 1, "needs_hands": false}
+    {"recipe_id": "user_1", "title": "파스타", "step_no": 2, "description": "물 끓이기", "start": 0, "end": 10, "minutes_estimated": true, "burner": 1, "cookware": "냄비", "needs_hands": false}
   ]
 }
 ```
