@@ -58,58 +58,60 @@ export function CookingSession({ plan, recipes, burners, onClose }: { plan: Sche
     const isRunning = active[stepKey(s)] !== undefined;
     const left = countdown(s);
     const meta = stepMeta(recipes, s);
-    return <View key={stepKey(s)} style={[styles.task, large && { backgroundColor: palette.surface }]}>
-      <Text style={ui.muted}>{recipeName(recipes, s.recipe_id)}</Text>
-      <Text style={large ? ui.title : ui.heading}>{s.description}</Text>
-      <Text style={ui.muted}>{s.burner == null ? '불 없이' : `화구 ${s.burner}`}{meta?.cookware ? ` · ${meta.cookware}` : ''} · {meta?.minutes_estimated === false ? '원문' : '예상'} {duration(s)}분</Text>
-      <Text style={{ color: palette.primary, fontFamily: Fonts.body, fontSize: large ? 36 : 25, fontVariant: ['tabular-nums'] }}>{timeLabel(left)}</Text>
+    const taskMuted = [ui.muted, large && { color: palette.surface }];
+    return <View key={stepKey(s)} style={[styles.task, large && styles.currentTask]}>
+      <View style={ui.row}>
+        <Text style={[taskMuted, { flex: 1 }]}>{recipeName(recipes, s.recipe_id)}</Text>
+        {!large ? <Text style={styles.smallTimer}>{timeLabel(left)}</Text> : null}
+      </View>
+      <Text style={[large ? ui.title : ui.heading, large && { color: palette.white }]}>{s.description}</Text>
+      <Text style={taskMuted}>{s.burner == null ? '불 없이' : `화구 ${s.burner}`}{meta?.cookware ? ` · ${meta.cookware}` : ''} · {meta?.minutes_estimated === false ? '원문' : '예상'} {duration(s)}분</Text>
+      {large ? <Text style={styles.largeTimer}>{timeLabel(left)}</Text> : null}
       {isRunning && !large ? <View style={styles.track}><View style={[styles.progress, { width: `${Math.min(100, Math.max(0, 100 * (1 - left / (duration(s) * 60))))}%` }]} /></View> : null}
-      {isRunning && left === 0 ? <Text style={ui.muted}>예상 시간 경과 · 실제 완료 상태를 확인해 주세요.</Text> : null}
-      {!isRunning && meta?.continuous_from != null ? <Text style={ui.muted}>앞 단계와 같은 화구에서 바로 이어서 진행</Text> : null}
-      <Action primary={large} label={isRunning ? '다 했어요' : '시작'} onPress={() => isRunning ? finish(s) : begin(s)} />
+      {isRunning && left === 0 ? <Text style={taskMuted}>예상 시간 경과 · 실제 완료 상태를 확인해 주세요.</Text> : null}
+      {!isRunning && meta?.continuous_from != null ? <Text style={taskMuted}>앞 단계와 같은 화구에서 바로 이어서 진행</Text> : null}
+      <Action inverse label={isRunning ? '다 했어요' : '시작'} onPress={() => isRunning ? finish(s) : begin(s)} />
     </View>;
   }
 
   return <Modal visible animationType="slide" onRequestClose={requestClose}>
-    {timeline ? <Screen safeBottom title="전체 순서" footer={<Action label="돌아가기" onPress={() => setTimeline(false)} />}>
+    {timeline ? <Screen safeBottom greenHeader title="전체 순서" footer={<Action label="돌아가기" onPress={() => setTimeline(false)} />}>
       <CookingTimeline plan={plan} recipes={recipes} burners={burners} elapsed={started == null ? -1 : elapsed} done={done} />
-    </Screen> : phase === 'prep' ? <Screen safeBottom title="먼저 손질하기" footer={<>
+    </Screen> : phase === 'prep' ? <Screen safeBottom greenHeader title="먼저 손질하기" subtitle={`약 ${prepTotal(plan.prep)}분, 불 켜기 전에 끝내요`} footer={<>
       <Action primary label="손질 끝, 조리 시작" disabled={!allPrepDone} onPress={startCooking} />
-      <Action label="돌아가기" onPress={onClose} />
+      <Action quiet compact label="돌아가기" onPress={onClose} />
     </>}>
-      <Text style={ui.muted}>준비 약 {prepTotal(plan.prep)}분 · 불 켜기 전에 끝내요</Text>
       {!plan.prep.length ? <Text style={ui.text}>별도의 사전 준비 작업이 없습니다.</Text> : null}
-      {recipes.map(recipe => {
+      {recipes.map((recipe, index) => {
         const prep = plan.prep.filter(s => s.recipe_id === recipe.id);
         if (!prep.length) return null;
-        return <View key={recipe.id} style={ui.section}>
-          <Heading>{recipe.title}</Heading>
+        return <View key={recipe.id} style={[styles.prepGroup, index > 0 && { backgroundColor: palette.warmSurface }]}>
+          <Text style={ui.heading}>{recipe.title}</Text>
           {prep.map(s => {
             const key = stepKey(s), checked = prepDone.includes(key);
             const deps = stepMeta(recipes, s)?.depends_on ?? [];
             const blocked = !checked && deps.some(d => !prepDone.includes(`${s.recipe_id}:${d}`));
             const requiredByChecked = checked && prep.some(p => prepDone.includes(stepKey(p)) && (stepMeta(recipes, p)?.depends_on ?? []).includes(s.step_no));
-            return <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{ checked, disabled: blocked || requiredByChecked }} disabled={blocked || requiredByChecked} onPress={() => setPrepDone(prev => checked ? prev.filter(k => k !== key) : [...prev, key])} style={[ui.row, ui.line, (blocked || requiredByChecked) && { opacity: 0.55 }]}>
+            return <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{ checked, disabled: blocked || requiredByChecked }} disabled={blocked || requiredByChecked} onPress={() => setPrepDone(prev => checked ? prev.filter(k => k !== key) : [...prev, key])} style={[ui.row, styles.prepRow, (blocked || requiredByChecked) && { opacity: 0.55 }]}>
               <View style={[styles.check, checked && { backgroundColor: palette.primary }]}>{checked ? <Text style={{ color: palette.white }}>✓</Text> : null}</View>
               <View style={{ flex: 1 }}><Text style={[ui.text, checked && { textDecorationLine: 'line-through' }]}>{s.description}</Text><Text style={ui.muted}>{stepMeta(recipes, s)?.minutes_estimated === false ? '' : '예상 '}{s.minutes}분</Text></View>
             </Pressable>;
           })}
         </View>;
       })}
-      <Text style={ui.text}>손질 후 조리 약 {plan.total_minutes}분 · 화구 {burners}개</Text>
+      <Text style={[ui.muted, { textAlign: 'center' }]}>손질 후 조리 약 {plan.total_minutes}분 · 화구 {burners}개</Text>
       <Action label="전체 순서 보기" onPress={() => setTimeline(true)} />
-    </Screen> : phase === 'done' ? <Screen safeBottom title="조리 완료" footer={<Action primary label="요리하기로 돌아가기" onPress={onClose} />}>
+    </Screen> : phase === 'done' ? <Screen safeBottom greenHeader title="조리 완료" footer={<Action primary label="요리하기로 돌아가기" onPress={onClose} />}>
       <Text style={ui.text}>{recipes.map(r => r.title).join(', ')}의 모든 단계를 완료했습니다.</Text>
       <Text style={ui.muted}>실제 본 조리 시간 {timeLabel(elapsed)}</Text>
       <Action label="전체 순서 보기" onPress={() => setTimeline(true)} />
-    </Screen> : <Screen safeBottom title="조리 중" footer={<>
+    </Screen> : <Screen safeBottom greenHeader title="조리 중" subtitle={`${timeLabel(elapsed)} 지남 · 계획 기준 ${timeLabel(remaining)} 남음`} footer={<>
       <Action label="전체 순서 보기" onPress={() => setTimeline(true)} />
-      {!confirmExit ? <Action label="조리 종료" onPress={() => setConfirmExit(true)} /> : <View style={ui.section}>
+      {!confirmExit ? <Action quiet compact label="조리 종료" onPress={() => setConfirmExit(true)} /> : <View style={ui.section}>
         <Text style={ui.text}>진행 기록을 종료할까요? 사용 중인 화구를 확인해 주세요.</Text>
         <View style={ui.wrap}><Action label="계속 조리" onPress={() => setConfirmExit(false)} /><Action label="종료" onPress={onClose} /></View>
       </View>}
     </>}>
-      <Text style={ui.muted}>{timeLabel(elapsed)} 지남 · 계획 기준 {timeLabel(remaining)} 남음</Text>
       <Heading>지금 할 일</Heading>
       {current ? task(current, true) : <Text style={ui.muted}>{running.length ? '진행 중인 작업을 확인해 주세요.' : '다음 작업 시작 시간까지 기다려 주세요.'}</Text>}
       {passive.filter(s => s.burner != null).length ? <View style={ui.section}>
@@ -127,8 +129,13 @@ export function CookingSession({ plan, recipes, burners, onClose }: { plan: Sche
 }
 
 const styles = StyleSheet.create({
-  task: { padding: 12, gap: 8, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.background, borderRadius: 6 },
-  check: { width: 23, height: 23, borderWidth: 1, borderColor: palette.ink, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  track: { height: 5, backgroundColor: palette.line, borderRadius: 4, overflow: 'hidden' },
-  progress: { height: 5, backgroundColor: palette.secondary },
+  prepGroup: { padding: 16, gap: 10, backgroundColor: palette.timelineFirst, borderRadius: 22 },
+  prepRow: { minHeight: 54, paddingVertical: 6, alignItems: 'flex-start' },
+  task: { padding: 16, gap: 10, backgroundColor: palette.timelineFirst, borderRadius: 20 },
+  currentTask: { backgroundColor: palette.primary, padding: 20, gap: 12 },
+  largeTimer: { color: palette.white, fontFamily: Fonts.body, fontSize: 44, lineHeight: 56, fontVariant: ['tabular-nums'] },
+  smallTimer: { color: palette.primary, fontFamily: Fonts.body, fontSize: 26, fontVariant: ['tabular-nums'] },
+  check: { width: 25, height: 25, marginTop: 3, borderWidth: 1.5, borderColor: palette.primary, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  track: { height: 7, backgroundColor: palette.white, borderRadius: 5, overflow: 'hidden' },
+  progress: { height: 7, backgroundColor: palette.secondary },
 });

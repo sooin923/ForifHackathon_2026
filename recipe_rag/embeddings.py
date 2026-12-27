@@ -38,7 +38,7 @@ class Embeddings:
             raise RuntimeError("OpenAI returned invalid embedding dimensions or values")
         return vectors
 
-    def embed(self, texts):
+    def embed(self, texts, *, allow_api=True):
         if any(not isinstance(text, str) or not text.strip() for text in texts):
             raise ValueError("Embedding input must contain non-empty strings")
         keys = [text_hash(text) for text in texts]
@@ -54,6 +54,8 @@ class Embeddings:
                 else:
                     pending[key] = text
             missing = list(pending)
+            if missing and not allow_api:
+                raise RuntimeError("Public document vectors are missing. Run python -m recipe_rag.index, then python -m recipe_rag.public_vectors")
             for offset in range(0, len(missing), BATCH_SIZE):
                 batch = missing[offset:offset + BATCH_SIZE]
                 vectors = self._request([pending[key] for key in batch])

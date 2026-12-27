@@ -1,0 +1,20 @@
+import { Tabs } from 'expo-router';
+import { BrandIcon } from './brand-icon';
+import { Fonts, palette } from '@/constants/theme';
+
+export default function AppTabs() {
+  return (
+    <Tabs screenOptions={{
+      headerShown: false,
+      tabBarActiveTintColor: palette.white,
+      tabBarInactiveTintColor: palette.sage,
+      tabBarStyle: { backgroundColor: palette.primary, borderTopWidth: 0, elevation: 0, shadowOpacity: 0, paddingTop: 4 },
+      tabBarLabelStyle: { fontFamily: Fonts.body, fontSize: 12 },
+      tabBarItemStyle: { minHeight: 48 },
+    }}>
+      <Tabs.Screen name="index" options={{ title: '냉장고', tabBarIcon: ({ focused }) => <BrandIcon name="fridgeLight" size={30} color={focused ? palette.white : palette.sage} /> }} />
+      <Tabs.Screen name="recipes" options={{ title: '레시피북', tabBarIcon: ({ focused }) => <BrandIcon name="recipesLight" size={30} color={focused ? palette.white : palette.sage} /> }} />
+      <Tabs.Screen name="cook" options={{ title: '요리하기', tabBarIcon: ({ focused }) => <BrandIcon name="cookLight" size={30} color={focused ? palette.white : palette.sage} /> }} />
+    </Tabs>
+  );
+}

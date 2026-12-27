@@ -5,6 +5,7 @@ import { Action, Field, Heading, palette, Screen, Status, ui } from '@/component
 import { RecipeImage } from '@/components/recipe-content';
 import { IngredientIcon } from '@/components/ingredient-icon';
 import { CookingSession } from '@/components/cooking-session';
+import { BrandIcon } from '@/components/brand-icon';
 import { api, errorMessage, type Recipe, type RecipeSummary, type Schedule } from '@/lib/api';
 
 type Session = { plan: Schedule; recipes: Recipe[]; burners: number };
@@ -71,27 +72,30 @@ export default function CookScreen() {
   }
 
   return <>
-    <Screen title="요리하기" footer={<Action primary label={busy ? '조리 순서 계산 중…' : '조리 시작'} disabled={locked || loading || !!error || !selected.length || detailLoading || !!detailError || details.length !== selected.length} onPress={() => void start()} />}>
-      <View style={ui.section}>
+    <Screen title="요리하기" photo="cook" subtitle={`메뉴 ${selected.length}/2개 선택`} footer={<Action primary label={busy ? '조리 순서 계산 중…' : '조리 시작'} disabled={locked || loading || !!error || !selected.length || detailLoading || !!detailError || details.length !== selected.length} onPress={() => void start()} />}>
+      <View style={ui.panel}>
         <Heading>화구 수</Heading>
-        <View style={ui.wrap}>{[1, 2, 3].map(n => <Action key={n} label={burnerLabel(n)} selected={burners === n} disabled={locked} onPress={() => { setBurners(n); setScheduleError(''); }} />)}</View>
+        <View style={ui.row}>{[1, 2, 3].map(n => <Action inverse style={{ flex: 1, backgroundColor: burners === n ? palette.sage : palette.white }} key={n} label={burnerLabel(n)} selected={burners === n} disabled={locked} onPress={() => { setBurners(n); setScheduleError(''); }} />)}</View>
       </View>
       <View style={ui.section}>
-        <Heading>선택한 메뉴 ({selected.length}/2)</Heading>
-        {selected.length ? selected.map(id => <View key={id} style={ui.row}><Text style={[ui.text, { flex: 1 }]}>{recipes.find(r => r.id === id)?.title ?? id}</Text><Action label="선택 해제" disabled={locked} onPress={() => select(id)} /></View>) : <Text style={ui.muted}>조리할 메뉴를 최대 2개 선택해 주세요.</Text>}
+        <Heading>선택한 메뉴</Heading>
+        {selected.length ? <View style={ui.list}>{selected.map(id => {
+          const recipe = recipes.find(r => r.id === id);
+          return <View key={id} style={[ui.row, ui.line]}><RecipeImage key={recipe?.image_url ?? ''} uri={recipe?.image_url} size={56} /><Text style={[ui.text, { flex: 1 }]}>{recipe?.title ?? id}</Text><Action quiet compact label="선택 해제" disabled={locked} onPress={() => select(id)} /></View>;
+        })}</View> : <Text style={ui.muted}>조리할 메뉴를 최대 2개 선택해 주세요.</Text>}
         <Status loading={detailLoading} error={detailError} retry={() => setRevision(v => v + 1)} />
       </View>
       {details.length ? <View style={ui.section}>
         <Heading>필요 재료 확인</Heading>
         <Text style={ui.muted}>재료 보유 여부만 비교합니다. 충분한 수량인지 별도로 확인해 주세요.</Text>
-        {details.map(r => <View key={r.id} style={ui.section}>
+        {details.map(r => <View key={r.id} style={ui.panel}>
           <Text style={ui.heading}>{r.title}</Text>
-          {r.ingredients.length ? r.ingredients.map((i, index) => <View key={index} style={ui.row}>
+          {r.ingredients.length ? r.ingredients.map((i, index) => <View key={index} style={[ui.row, ui.line]}>
             <IngredientIcon foodId={i.food_id} name={i.name} size={36} />
             <Text style={[ui.text, { flex: 1 }]}>{i.name}{i.amount ? ` · ${i.amount}` : ''}</Text><Text style={[ui.muted, !i.in_fridge && { color: palette.error }]}>{i.in_fridge ? '보유' : i.food_id == null ? '미확인' : '부족'}</Text>
           </View>) : <Text style={ui.muted}>재료 정보가 없습니다.</Text>}
         </View>)}
-        <Action label={comparing ? '시간 비교 중…' : '화구별 예상 조리 시간 비교'} disabled={locked || detailLoading} onPress={() => void compare()} />
+        <Action icon={<BrandIcon name="time" size={24} />} label={comparing ? '시간 비교 중…' : '화구별 예상 조리 시간 비교'} disabled={locked || detailLoading} onPress={() => void compare()} />
         {comparison.map(c => <View key={c.burners} style={ui.line}><Text style={ui.text}>화구 {burnerLabel(c.burners)}: {c.minutes != null ? `약 ${c.minutes}분 (손질 제외)` : '계산 불가'}</Text>{c.error ? <Text style={ui.muted}>{c.error}</Text> : null}</View>)}
       </View> : null}
       <Status error={scheduleError} />
@@ -99,11 +103,11 @@ export default function CookScreen() {
         <Heading>메뉴 선택</Heading>
         <Field placeholder="메뉴명 검색" value={query} onChangeText={v => { setQuery(v); setLimit(24); }} />
         <Status loading={loading} error={error} retry={() => void load()} empty={!filtered.length ? '순서표를 만들 수 있는 레시피가 없습니다.' : undefined} />
-        {!error && filtered.slice(0, limit).map(r => <View key={r.id} style={[ui.row, ui.line]}>
-          <RecipeImage key={r.image_url ?? ''} uri={r.image_url} size={60} />
-          <View style={{ flex: 1 }}><Text style={ui.text}>{r.title}</Text>{r.cooking_time != null ? <Text style={ui.muted}>{r.cooking_time}분</Text> : null}</View>
-          <Action label={selected.includes(r.id) ? '선택 해제' : '선택'} selected={selected.includes(r.id)} disabled={locked || (!selected.includes(r.id) && selected.length >= 2)} onPress={() => select(r.id)} />
-        </View>)}
+        {!error && filtered.length ? <View style={ui.list}>{filtered.slice(0, limit).map(r => <View key={r.id} style={[ui.row, ui.line]}>
+          <RecipeImage key={r.image_url ?? ''} uri={r.image_url} size={84} />
+          <View style={{ flex: 1, gap: 5 }}><Text style={ui.text}>{r.title}</Text>{r.cooking_time != null ? <View style={ui.row}><BrandIcon name="time" size={19}/><Text style={ui.muted}>{r.cooking_time}분</Text></View> : null}</View>
+          <Action compact label={selected.includes(r.id) ? '선택 해제' : '선택'} selected={selected.includes(r.id)} disabled={locked || (!selected.includes(r.id) && selected.length >= 2)} onPress={() => select(r.id)} />
+        </View>)}</View> : null}
         {!error && filtered.length > limit ? <Action label="더 보기" onPress={() => setLimit(v => v + 24)} /> : null}
       </View>
     </Screen>

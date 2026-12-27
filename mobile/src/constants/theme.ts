@@ -20,8 +20,10 @@ export const palette = {
   line: '#D5DDCD',
   selected: brandColors.sage,
   error: '#9A2424',
+  accent: '#A66A2B',
+  warmSurface: '#F8ECD8',
   timelineFirst: '#DCE6D3',
-  timelineSecond: brandColors.sage,
+  timelineSecond: '#F4DFC0',
   timelineDone: '#E9EBE6',
 } as const;
 

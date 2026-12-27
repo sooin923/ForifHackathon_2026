@@ -1,9 +1,10 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Modal, Text, View } from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
 import { Action, Field, Heading, Screen, Status, ui } from '@/components/primitives';
 import { RecipeContent, RecipeListEntry } from '@/components/recipe-content';
 import { IngredientIcon } from '@/components/ingredient-icon';
+import { BrandIcon } from '@/components/brand-icon';
 import { api, errorMessage, recipeSource, type Recipe, type RecipeDraft, type RecipeSummary } from '@/lib/api';
 
 import { CATEGORIES, categoryOf, type Category } from '@/lib/recipe-category';
@@ -90,28 +91,32 @@ export default function RecipesScreen() {
   }
 
   return <>
-    <Screen title="레시피북">
-      <Action primary label="레시피 등록" onPress={beginRegister} />
-      <View style={ui.wrap}>
-        <Action label="레시피 검색" selected={!ragMode} onPress={() => setRagMode(false)} />
-        <Action label="보유 재료로 추천" selected={ragMode} onPress={() => setRagMode(true)} />
+    <Screen title="레시피북" photo="recipes">
+      <Action primary icon={<BrandIcon name="cookLight" size={25} />} label="레시피 등록" onPress={beginRegister} />
+      <View style={ui.row}>
+        <Action style={{ flex: 1 }} label="레시피 검색" selected={!ragMode} onPress={() => setRagMode(false)} />
+        <Action style={{ flex: 1 }} label="보유 재료로 추천" selected={ragMode} onPress={() => setRagMode(true)} />
       </View>
       {ragMode ? <View style={ui.section}>
-        <Field placeholder="예: 두부로 만들 수 있는 국물 요리" value={ragQuery} onChangeText={v => { setRagQuery(v); setRagResults(null); }} editable={!ragBusy}/>
-        <Field placeholder="최대 조리시간(분, 선택)" keyboardType="number-pad" value={maxMinutes} onChangeText={v => { setMaxMinutes(v); setRagResults(null); }} editable={!ragBusy}/>
-        <Action primary label="추천 받기" disabled={ragBusy} onPress={() => void recommend()}/>
+        <View style={ui.panel}>
+          <Field placeholder="예: 두부로 만들 수 있는 국물 요리" value={ragQuery} onChangeText={v => { setRagQuery(v); setRagResults(null); }} editable={!ragBusy}/>
+          <Field placeholder="최대 조리시간(분, 선택)" keyboardType="number-pad" value={maxMinutes} onChangeText={v => { setMaxMinutes(v); setRagResults(null); }} editable={!ragBusy}/>
+          <Action primary label="추천 받기" disabled={ragBusy} onPress={() => void recommend()}/>
+        </View>
         <Status loading={ragBusy} error={ragError} retry={() => void recommend()} empty={ragResults?.length === 0 ? '조건에 맞는 레시피가 없습니다.' : undefined}/>
-        {ragResults?.map(r => <RecipeListEntry key={r.id} recipe={r} onPress={() => void openDetail(r.id)} />)}
+        {ragResults?.length ? <View style={ui.list}>{ragResults.map(r => <RecipeListEntry key={r.id} recipe={r} onPress={() => void openDetail(r.id)} />)}</View> : null}
       </View> : <>
-        <View style={ui.wrap}>
-          {([['all', '전체'], ['public', '공공 레시피'], ['user', '내 레시피']] as const).map(([id, label]) => <Action key={id} label={label} selected={filter === id} onPress={() => { setFilter(id); setLimit(30); }} />)}
+        <View style={ui.section}>
+          <Field placeholder="메뉴명 검색" value={query} onChangeText={v => { setQuery(v); setLimit(30); }} />
+          <View style={ui.wrap}>
+            {([['all', '전체'], ['public', '공공 레시피'], ['user', '내 레시피']] as const).map(([id, label]) => <Action compact key={id} label={label} selected={filter === id} onPress={() => { setFilter(id); setLimit(30); }} />)}
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexDirection: 'row', gap: 8 }}>
+            {[null, ...CATEGORIES].map(c => <Action compact key={c ?? 'all'} label={c ?? '모든 분류'} icon={c === '후식·간식' ? <BrandIcon name="snacks" size={22} /> : undefined} selected={category === c} onPress={() => { setCategory(c); setLimit(30); }} />)}
+          </ScrollView>
         </View>
-        <View style={ui.wrap}>
-          {[null, ...CATEGORIES].map(c => <Action key={c ?? 'all'} label={c ?? '모든 분류'} selected={category === c} onPress={() => { setCategory(c); setLimit(30); }} />)}
-        </View>
-        <Field placeholder="메뉴명 검색" value={query} onChangeText={v => { setQuery(v); setLimit(30); }} />
         <Status loading={loading} error={error} retry={() => void load()} empty={!filtered.length ? '레시피가 없습니다.' : undefined} />
-        {!error && filtered.slice(0, limit).map(r => <RecipeListEntry key={r.id} recipe={r} onPress={() => void openDetail(r.id)} />)}
+        {!error && filtered.length ? <View style={ui.list}>{filtered.slice(0, limit).map(r => <RecipeListEntry key={r.id} recipe={r} onPress={() => void openDetail(r.id)} />)}</View> : null}
         {!error && filtered.length > limit ? <Action label="더 보기" onPress={() => setLimit(v => v + 30)} /> : null}
       </>}
     </Screen>
@@ -122,18 +127,18 @@ export default function RecipesScreen() {
       </Screen>
     </Modal>
     <Modal visible={registering} animationType="slide" onRequestClose={() => { if (!busy) setRegistering(false); }}>
-      <Screen safeBottom title={draft ? '레시피 확인' : '레시피 등록'} footer={<View style={ui.section}>
+      <Screen safeBottom title={draft ? '레시피 확인' : '레시피 등록'} photo={draft ? undefined : 'register'} footer={<View style={{ gap: 8 }}>
         {draft ? <Action primary label={busy ? '저장 중…' : '저장'} disabled={busy} onPress={() => void save()} /> : <Action primary label={busy ? '분석 중…' : 'AI 분석'} disabled={busy || !input.trim()} onPress={() => void analyze()} />}
-        <Action label="닫기" disabled={busy} onPress={() => setRegistering(false)} />
+        <Action quiet label="닫기" disabled={busy} onPress={() => setRegistering(false)} />
       </View>}>
         <Status error={writeError} />
         {!draft ? <>
-          <View style={ui.wrap}>
-            <Action label="레시피 원문" selected={mode === 'text'} disabled={busy} onPress={() => { setMode('text'); setInput(''); }} />
-            <Action label="YouTube URL" selected={mode === 'url'} disabled={busy} onPress={() => { setMode('url'); setInput(''); }} />
+          <View style={ui.row}>
+            <Action style={{ flex: 1 }} label="레시피 원문" selected={mode === 'text'} disabled={busy} onPress={() => { setMode('text'); setInput(''); }} />
+            <Action style={{ flex: 1 }} label="YouTube URL" selected={mode === 'url'} disabled={busy} onPress={() => { setMode('url'); setInput(''); }} />
           </View>
           <Field multiline={mode === 'text'} placeholder={mode === 'text' ? '레시피 원문을 붙여넣으세요.' : 'YouTube 영상 링크'} value={input} onChangeText={setInput} editable={!busy} autoCapitalize="none" />
-          <Action label="직접 작성" disabled={busy} onPress={() => { setDraft({ ...emptyDraft, ingredients: emptyDraft.ingredients.map(i => ({ ...i })), steps: emptyDraft.steps.map(s => ({ ...s })) }); setWriteError(''); }} />
+          <Action icon={<BrandIcon name="cook" size={24} />} label="직접 작성" disabled={busy} onPress={() => { setDraft({ ...emptyDraft, ingredients: emptyDraft.ingredients.map(i => ({ ...i })), steps: emptyDraft.steps.map(s => ({ ...s })) }); setWriteError(''); }} />
         </> : <>
           <Heading>메뉴명</Heading>
           <Field value={draft.title} onChangeText={title => edit({ ...draft, title })} editable={!busy}/>

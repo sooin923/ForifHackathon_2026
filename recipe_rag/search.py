@@ -3,7 +3,7 @@ import json
 import threading
 
 from .embeddings import Embeddings
-from .index import get_collection, index_record
+from .index import build_index, index_record
 from .intent import IntentMatcher
 from .prepare import FoodDictionary, make_embed_text
 
@@ -86,7 +86,10 @@ class RecipeSearch:
         self.intent_matcher = IntentMatcher(self.foods, self.pantry_ids)
         self.kiwi = Kiwi()
         self.bm25_type = BM25Okapi
-        self.collection = collection if collection is not None else get_collection()
+        # Build/refresh public documents automatically on every process startup.
+        # The portable bundle supplies all document vectors in a normal checkout;
+        # automatic startup must not issue thousands of paid embedding requests.
+        self.collection = collection if collection is not None else build_index(allow_api=False, verbose=False)
         self.embeddings = embeddings if embeddings is not None else Embeddings()
         self.lock = threading.RLock()
         self._reload()

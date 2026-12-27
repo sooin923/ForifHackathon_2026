@@ -11,16 +11,20 @@ DIMENSIONS = 3072
 
 
 def load_env():
-    # A root .env overrides a parent .env, while existing process variables win.
+    # Support both the repository root and the documented server/.env location.
+    # Existing process variables win; root .env overrides file-level fallbacks.
     values = {}
-    for path in (ROOT.parent / ".env", ROOT / ".env"):
+    for path in (ROOT.parent / ".env", ROOT / "server" / ".env", ROOT / ".env"):
         if path.is_file():
             for line in path.read_text(encoding="utf-8-sig").splitlines():
                 if "=" in line and not line.lstrip().startswith("#"):
                     key, value = line.split("=", 1)
-                    values[key.strip()] = value.strip().strip('"').strip("'")
+                    value = value.strip().strip('"').strip("'")
+                    if value or key.strip() not in values:
+                        values[key.strip()] = value
     for key, value in values.items():
-        os.environ.setdefault(key, value)
+        if not os.environ.get(key, "").strip():
+            os.environ[key] = value
 
 
 def required(key):
