@@ -1,5 +1,5 @@
 from sqlalchemy import (Column, Integer, Text, ForeignKey, ForeignKeyConstraint,
-                        PrimaryKeyConstraint, text)
+                        PrimaryKeyConstraint, CheckConstraint, text)
 from db import Base
 
 
@@ -64,11 +64,19 @@ class ScheduleStep(Base):
     step_no = Column(Integer, nullable=False)
     description = Column(Text, nullable=False)
     minutes = Column(Integer)
+    minutes_estimated = Column(Integer)  # 원문에 없어 예상한 시간이면 1
     uses_burner = Column(Integer)   # null != 0
     cookware = Column(Text)
     needs_hands = Column(Integer)   # null != 0
     is_prep = Column(Integer)       # null != 0
-    __table_args__ = (PrimaryKeyConstraint("recipe_id", "step_no"),)
+    wait_level = Column(Integer)    # 방치 등급 1~3
+    continuous_from = Column(Integer)  # 같은 화구에서 이어야 하는 앞 단계
+    __table_args__ = (
+        PrimaryKeyConstraint("recipe_id", "step_no"),
+        CheckConstraint("wait_level IN (1, 2, 3)"),
+        ForeignKeyConstraint(["recipe_id", "continuous_from"],
+                             ["schedule_steps.recipe_id", "schedule_steps.step_no"]),
+    )
 
 
 class StepDependency(Base):
