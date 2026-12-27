@@ -4,11 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from db import get_db
-from models import (Recipe, RecipeIngredient, RecipeStep, ScheduleStep,
+from models import (Food, Recipe, RecipeIngredient, RecipeStep, ScheduleStep,
                     StepDependency, Ingredient)
 from foods import find_food_id
 from routers import search
 from routers.schedules import scheduled_ids
+from scheduling import check_steps
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -113,8 +114,33 @@ def get_recipe(recipe_id: str, db: Session = Depends(get_db)):
     return _recipe_json(db, r)
 
 
+def _problems(db: Session, body: RecipeIn) -> List[str]:
+    """저장할 수 없는 이유 목록. schedule_steps의 null은 허용한다(has_schedule이 false가 될 뿐)."""
+    out = []
+    if not body.title.strip():
+        out.append("제목이 비어 있습니다")
+    if body.cooking_time is not None and body.cooking_time < 0:
+        out.append("cooking_time은 0 이상이어야 합니다")
+    for n, i in enumerate(body.ingredients, 1):
+        if not i.name.strip():
+            out.append(f"재료 {n}: 이름이 비어 있습니다")
+        if i.food_id is not None and not db.get(Food, i.food_id):
+            out.append(f"재료 {n}: 사전에 없는 food_id입니다")
+    if len({s.order_no for s in body.steps}) != len(body.steps):
+        out.append("steps의 order_no가 겹칩니다")
+    if body.schedule_steps:
+        steps = [s.model_dump() for s in body.schedule_steps]
+        for p in check_steps(None, steps, allow_missing=True):
+            where = "schedule_steps" if p["step_no"] is None else f"schedule_steps {p['step_no']}단계"
+            out.append(f"{where}: {p['reason']}")
+    return out
+
+
 @router.post("/recipes", status_code=201)
 def save_recipe(body: RecipeIn, db: Session = Depends(get_db)):
+    problems = _problems(db, body)
+    if problems:
+        raise HTTPException(422, "레시피를 저장할 수 없습니다\n" + "\n".join(problems))
     nums = [int(x[0][5:]) for x in db.query(Recipe.id).filter(Recipe.id.like("user\\_%", escape="\\"))
             if x[0][5:].isdigit()]
     rid = f"user_{max(nums, default=0) + 1}"
@@ -123,6 +149,7 @@ def save_recipe(body: RecipeIn, db: Session = Depends(get_db)):
         "cooking_time_raw", "difficulty", "ingredients_raw", "embed_text",
         "source_url", "image_url"}))
     r.source = "user"
+    r.title = body.title.strip()
     db.add(r)
     for i in body.ingredients:
         db.add(RecipeIngredient(recipe_id=rid, name=i.name, amount=i.amount,
@@ -142,7 +169,7 @@ def save_recipe(body: RecipeIn, db: Session = Depends(get_db)):
     # 앞 단계 행이 모두 생긴 뒤에 연결해야 FK가 통과한다
     for s in body.schedule_steps:
         sched[s.step_no].continuous_from = s.continuous_from
-        for d in s.depends_on:
+        for d in set(s.depends_on):
             db.add(StepDependency(recipe_id=rid, step_no=s.step_no, depends_on=d))
     db.commit()
     out = _recipe_json(db, r)
