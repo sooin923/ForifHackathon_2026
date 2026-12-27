@@ -4,6 +4,7 @@ from collections import Counter
 from .collect import read_collected
 from .config import DATA, read_jsonl, write_json
 from .prepare import FoodDictionary, clean, group_rows, raw_text
+from .schedule import validate_schedule
 
 KEYS = {"id", "source", "title", "category", "servings", "servings_raw", "cooking_time", "cooking_time_raw", "difficulty",
         "ingredients_raw", "ingredients", "steps", "embed_text", "source_url", "image_url", "schedule_steps"}
@@ -29,8 +30,12 @@ def validate():
         raise ValueError("Generated recipe IDs do not equal complete source master IDs")
     for r in recipes:
         id_ = r["id"]
-        if set(r) != KEYS or not r["title"] or not r["embed_text"] or r["schedule_steps"] != []:
+        if set(r) != KEYS or not r["title"] or not r["embed_text"]:
             raise ValueError(f"{id_}: invalid public recipe schema")
+        try:
+            validate_schedule(r["schedule_steps"])
+        except ValueError as exc:
+            raise ValueError(f"{id_}: invalid schedule_steps: {exc}") from exc
         for field in ("servings", "cooking_time"):
             if r[field] is not None and (type(r[field]) is not int or r[field] < 0):
                 raise ValueError(f"{id_}: invalid numeric {field}")

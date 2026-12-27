@@ -23,7 +23,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 
 ## 레시피 데이터 / RAG 모듈
 
-앱, FastAPI 및 SQLite 서비스 테이블은 다른 담당자의 범위입니다. 여기서는 공공 레시피 수집, 공통 JSONL 가공, 식재료 사전, 임베딩과 하이브리드 검색만 제공합니다. 공공 레시피의 `schedule_steps`는 항상 `[]`입니다.
+앱, FastAPI 및 SQLite 서비스 테이블은 다른 담당자의 범위입니다. 여기서는 공공 레시피 수집, 공통 JSONL 가공, 식재료 사전, 시연용 조리단계 변환, 임베딩과 하이브리드 검색을 제공합니다. 공공 레시피의 `schedule_steps`는 수집 시 `[]`로 두고 변환 결과만 별도로 추가합니다.
 
 ### 1. 준비 및 API 연결 확인
 
@@ -64,7 +64,9 @@ python -m recipe_rag.prepare --include-mafra
 | `data/foods.json` | `[{"id": integer, "name": string}]` 마스터 재료 사전. 기존 ID를 변경/재사용하지 않고 새 항목만 추가 |
 | `data/synonyms.json` | `[{"synonym": string, "food_id": integer}]`, `food_synonyms` 테이블과 호환 |
 | `data/recipes.jsonl` | 확정된 공통 레시피 JSON 스키마, 실제 수집 이후 생성 (recipe당 1행) |
-| `data/demo_recipes.json` | 실제 MFDS 레시피 5개 ID·제목·원문 조리 단계, 수집 이후 생성 |
+| `data/demo_recipes.json` | 시연용 MFDS 레시피 5개 ID·제목·원문 조리 단계·변환된 순서표 단계 |
+| `data/schedule_steps_demo.jsonl` | 시연용 5개 변환 결과, 원문 단계 해시, 각 단계의 원문 순번, 사람 검수 메모 |
+| `data/review/demo_schedule_validation.json` | 자동 검증 결과와 필수 필드가 null인 단계 목록 (로컬 생성) |
 | `data/review/parsing_review_30.json` | 30개 재현 가능한 무작위 원문/파싱 비교, 사람이 확인하기 전 `pending` |
 | `data/review/unmapped_foods.json` | 매핑되지 않은 재료 및 등장 빈도. 오분류를 막기 위해 모르는 ID는 null |
 | `data/review/summary.json` | 개수 및 매핑 통계 |
@@ -80,6 +82,32 @@ python -m recipe_rag.validate
 수집된 데이터: MFDS 1,156개, 농정원 기본정보 537개, 재료정보 6,104행, 과정정보 3,022행. 통합 레시피 1,693개, 재료 18,982행 중 17,218행 매핑(90.7%). 원문 조리 단계 및 `food_id` 참조를 전수 검증했습니다. MFDS 3건은 재료 원문 미제공, 1건은 단계 미제공으로 빈 배열을 유지했습니다. 조리시간은 MFDS 1,156건 모두 미제공, 농정원 537건에서 확보했습니다.
 
 농정원의 기본정보가 없는 38개 ID(재료 171행, 과정 152행)는 새 레시피를 생성하지 않고 `data/review/mafra_orphan_ids.json`에 기록합니다. 동일 조리 단계 번호가 부여된 실제 레시피 2개(`mafra_176`, `mafra_316`)는 원문 조리 설명을 그대로 유지하고 `COOKING_NO` → `ROW_NUM` 순서로 정렬 후 해당 레시피만 순번을 다시 부여합니다. 원래 번호 및 설명은 `data/review/mafra_step_order_conflicts.json`에 기록합니다. 통합 무작위 30건 및 MFDS 별도 30건의 AI 기반 원문 대조 결과를 기록했으며, 직접 확인하는 사람의 승인과는 구분합니다.
+
+### 시연용 조리단계 변환
+
+2부와 동일한 기준을 `STEP_RULES.md`에 별도로 제공합니다. 기존에 변환한 시연용 5개만 JSONL에 병합하며, 원문 `steps`, 레시피 ID, `cooking_time` 등 다른 필드는 수정하지 않습니다. `prepare`를 다시 실행한 경우에도 원문 해시와 선택된 5개 ID가 같으면 아래 명령으로 변환 결과를 재적용할 수 있습니다.
+
+```powershell
+python -m recipe_rag.schedule
+python -m recipe_rag.validate
+```
+
+검증 결과에서 `has_schedule: false`인 경우 null인 필수 값을 사람에게 확인해야 합니다. `data/schedule_steps_demo.jsonl`의 해당 단계와 검수 메모를 수정한 후 위 명령을 다시 실행합니다. 이 작업은 OpenAI API 호출이나 임베딩·색인 생성을 하지 않습니다.
+
+### 전체 공공 레시피 조리단계 변환
+
+시연용 5개 검수가 끝난 뒤 나머지 레시피를 동일한 규칙으로 AI 변환합니다. OpenAI API 연결 및 사용 가능한 모델이 필요하며, 유료 텍스트 생성 요청입니다. 기본 모델은 `gpt-6-luna`이며 `.env`의 `OPENAI_SCHEDULE_MODEL` 또는 `--model`로 변경할 수 있습니다. 먼저 소량만 실행할 때는 `--limit 5`를 추가합니다.
+
+```powershell
+python -m recipe_rag.schedule_convert --workers 6
+python -m recipe_rag.validate
+```
+
+- 기존 검수 완료한 5개는 재요청하지 않습니다. `steps`, ID, 원문 `cooking_time`, 재료 등 다른 필드는 그대로 유지하고 `schedule_steps`만 병합합니다.
+- 각 성공 결과는 `data/review/schedule_checkpoint/`에 즉시 저장합니다. 중단 후 같은 명령을 실행하면 성공 건은 건너뛰며, 원문·규칙 해시가 달라지면 재사용하지 않고 중단합니다.
+- `data/schedule_steps_all.jsonl`: 나머지 레시피의 검증된 변환 결과, 원문 참조, 검수 메모. `data/review/schedule_conversion_report.json`: 미완료, 실패, null 필드, 순서표 생성 가능 여부를 집계합니다. `data/review/schedule_review_30.json`: 무작위 최대 30개 원문 및 변환 결과의 사람 검수용 표본입니다.
+- 원문 없는 레시피는 빈 배열 유지, 시간표에 없는 동작은 null 유지. 자동 검증 통과가 의미적 정확성이나 조리 안전에 대한 사람 검수를 대신하지 않습니다.
+- `prepare` 이후 기존 변환 결과를 API 호출 없이 다시 병합하려면 `python -m recipe_rag.schedule_convert --merge-only`를 실행합니다. 임베딩과 검색 색인은 이 명령으로 생성되지 않습니다.
 
 ### 5. 색인 생성, 검색 및 추가
 
