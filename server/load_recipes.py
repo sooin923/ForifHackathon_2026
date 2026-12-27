@@ -1,15 +1,23 @@
-"""공공 레시피(data/recipes.jsonl)와 시연용 순서표 단계를 DB에 넣는다. 없는 것만 추가."""
+"""공공 레시피(data/recipes.jsonl)와 순서표 단계를 DB에 넣는다. 없는 것만 추가.
+
+순서표 단계는 검토한 시연용 파일이 먼저이고, 나머지는 recipes.jsonl의 값을 쓴다.
+"""
 import json
 
 from sqlalchemy.orm import Session
 
 from models import (Recipe, RecipeIngredient, RecipeStep, ScheduleStep,
                     StepDependency)
+from scheduling import check_steps
 from recipe_rag.config import DATA, read_jsonl
 
 FIELDS = ("id", "source", "title", "category", "servings", "servings_raw", "cooking_time",
           "cooking_time_raw", "difficulty", "ingredients_raw", "embed_text",
           "source_url", "image_url")
+
+
+# 절임·발효처럼 아주 긴 레시피는 순서 계산이 몇 분씩 걸려 앱의 요청 시간을 넘긴다
+MAX_COOK_MINUTES = 180
 
 
 def _int(v):
@@ -28,12 +36,19 @@ def load_recipes(db: Session):
         db.add_all(RecipeStep(recipe_id=r["id"], **s) for s in r["steps"])
     db.flush()
 
-    path = DATA / "schedule_steps_demo.jsonl"
+    demo = DATA / "schedule_steps_demo.jsonl"
     done = {i for (i,) in db.query(ScheduleStep.recipe_id).distinct()}
-    for r in read_jsonl(path) if path.exists() else []:
+    sources = list(read_jsonl(demo)) if demo.exists() else []
+    sources += read_jsonl(DATA / "recipes.jsonl")
+    for r in sources:
         rid = r["id"]
-        if rid in done or not db.get(Recipe, rid):
+        steps = r.get("schedule_steps")
+        # 값이 빠졌거나 연결이 잘못된 레시피는 순서표를 만들 수 없으므로 넣지 않는다
+        if not steps or rid in done or check_steps(rid, steps) or not db.get(Recipe, rid):
             continue
+        if sum(s["minutes"] for s in steps if not s["is_prep"]) > MAX_COOK_MINUTES:
+            continue
+        done.add(rid)
         rows = {}
         for s in r["schedule_steps"]:
             rows[s["step_no"]] = ScheduleStep(

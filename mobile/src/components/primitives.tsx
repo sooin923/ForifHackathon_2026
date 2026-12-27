@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView as TabSafeAreaView } from 'react-native-screens/experimental';
 
 // Neutral functional styling. Final design tokens will be supplied separately.
 export const palette = { background: '#fff', ink: '#171717', muted: '#666', line: '#ddd', surface: '#f5f5f5', selected: '#e7e7e7', error: '#9a2424' };
@@ -19,12 +20,20 @@ export const ui = StyleSheet.create({
   footer: { padding: 16, borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.line, gap: 8, backgroundColor: palette.background },
 });
 
+// iOS 탭 화면의 하단 버튼은 탭 바에 가려지므로 그 높이만큼 올린다. (Android는 자동 처리)
+function Footer({ children, inTabs }: { children: ReactNode; inTabs: boolean }) {
+  const view = <View style={ui.footer}>{children}</View>;
+  return inTabs && Platform.OS === 'ios'
+    ? <TabSafeAreaView edges={{ bottom: true }} style={{ flex: 0 }}>{view}</TabSafeAreaView>
+    : view;
+}
+
 export function Screen({ title, children, footer, safeBottom = false }: { title?: string; children: ReactNode; footer?: ReactNode; safeBottom?: boolean }) {
   return <SafeAreaView style={ui.screen} edges={safeBottom ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={ui.content}>
       {title ? <Text style={ui.title}>{title}</Text> : null}{children}
     </ScrollView>
-    {footer ? <View style={ui.footer}>{footer}</View> : null}
+    {footer ? <Footer inTabs={!safeBottom}>{footer}</Footer> : null}
   </SafeAreaView>;
 }
 
