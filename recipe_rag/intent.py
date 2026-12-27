@@ -8,7 +8,7 @@ from .prepare import normalize_name
 
 
 NEGATION = r'(?:\s*(?:은|는|을|를|이|가))?\s*(?:없이|없는|빼고|제외(?:하고|한)?|빼서)'
-MEAT = re.compile(r'(?:돼지고기|돼기고기|쇠고기|소고기|다진쇠고기|다진소고기|닭고기|닭가슴살|닭다리|닭날개|닭봉|통닭|오리고기|훈제오리|양고기|베이컨|소시지|소세지|햄|사골|닭육수|쇠고기육수|양지육수|육류|삼겹살|목살|안심살|돈육|우육)')
+MEAT = re.compile(r'(?:돼지고기|돼기고기|쇠고기|소고기|닭고기|닭가슴살|닭다리|닭날개|닭봉|닭살|통닭|오리고기|훈제오리|양고기|베이컨|소시지|소세지|햄(?!프)|사골|닭육수|양지육수|육류|삼겹살|목살|안심살|돈육|우육|육회|차돌박이|갈빗살)')
 TOOL = re.compile(r'(오븐|전자레인지|에어프라이어|인덕션|가스레인지)' + NEGATION)
 PARTICLES = r'(?:으로|에서|에게|이랑|하고|부터|까지|로|을|를|은|는|과|와|이|가|의|만|도)'
 DISH_SUFFIX = r'(?:찌개|전골|국|탕|볶음|구이|조림|샐러드|찜|무침|튀김|덮밥|비빔밥|전|간식)'
@@ -86,6 +86,8 @@ class IntentMatcher:
             intent.dish = 'soup'
         elif '볶음' in positive or '볶아' in positive:
             intent.dish = 'stirfry'
+        elif '조림' in positive:
+            intent.dish = 'braise'
         elif '간식' in positive or '후식' in positive:
             intent.dish = 'snack'
         elif '반찬' in positive:
@@ -113,12 +115,14 @@ class IntentMatcher:
         method = lines.get('조리법', '')
         text = normalize_name(document or '')
         tools = {tool for tool in ('오븐', '전자레인지', '에어프라이어', '인덕션', '가스레인지') if tool in text}
+        if '전자렌지' in text or '전자랜지' in text:
+            tools.add('전자레인지')
         # A baking instruction can omit the literal word oven (e.g., proof, pan and bake).
         if ('팬닝' in text or ('예열' in text and any(w in category for w in ('빵', '과자')))) and re.search(r'\d{2,3}(?:℃|°c|도)[^\n]{0,60}굽', text):
             tools.add('오븐')
         return {'ids': food_ids, 'names': names, 'title': title, 'category': category,
                 'method': method, 'document': text, 'tools': tools,
-                'has_meat': any(n in ('닭', '오리', '고기', '육류') or MEAT.search(n) for n in names)}
+                'has_meat': bool(MEAT.search(text)) or any(n in ('닭', '오리', '고기', '육류') or MEAT.search(n) for n in names)}
 
     def _group(self, id_):
         return self.groups.get(id_, {id_})
@@ -130,18 +134,28 @@ class IntentMatcher:
         # Exact canonical/alias ingredient names only, not title substring guesses.
         return any(n in self.aliases.get(i, set()) for i in group for n in profile['names'])
 
+    def contains_excluded_food(self, profile, id_):
+        if self.has_food(profile, id_):
+            return True
+        # Exclusions also inspect unmapped raw ingredients and cooking instructions.
+        # Do not substring-match single-character aliases (e.g. 파 in 파스타).
+        return any(alias in profile['document'] for i in self._group(id_)
+                   for alias in self.aliases.get(i, ()) if len(alias) >= 2)
+
     def dish_match(self, profile, dish):
         t, c, m = profile['title'], profile['category'], profile['method']
         if dish == 'bibimbap':
             return '비빔밥' in t
         if dish == 'stew':
-            return '찌개' in t or ('찌개' in c and '국&찌개' not in c)
+            return '찌개' in t or c.strip() == '찌개'
         if dish == 'soup':
             return any(w in c for w in ('국', '찌개', '전골', '스튜')) or t.endswith(('국', '탕', '찌개', '전골', '스프', '수프', '스튜'))
         if dish == 'stirfry':
-            if any(w in t for w in ('샐러드', '채소쌈', '볶음밥', '볶음면')) and not ('볶음밥' in t or '볶음면' in t) and '볶음' not in t:
+            if any(w in t for w in ('샐러드', '채소쌈', '샌드위치', '롤')) and '볶음' not in t:
                 return False
             return '볶음' in c or '볶음' in t or '볶기' in m
+        if dish == 'braise':
+            return '조림' in t or '조림' in c or '조리기' in m
         if dish == 'snack':
             return any(w in c for w in ('후식', '빵/과자', '떡/한과')) or any(w in t for w in ('맛탕', '빠스', '경단', '고구마란', '쿠키', '푸딩', '과자', '칩', '빵', '케이크', '간식', '떡'))
         if dish == 'side':
@@ -153,14 +167,14 @@ class IntentMatcher:
     def allows(self, profile, intent):
         if intent.no_meat and profile['has_meat']:
             return False
-        if any(self.has_food(profile, i) for i in intent.excluded):
+        if any(self.contains_excluded_food(profile, i) for i in intent.excluded):
             return False
         if profile['tools'].intersection(intent.excluded_tools):
             return False
         if any(not self.has_food(profile, i) for i in intent.required):
             return False
         # These are explicit dish types, not broad preference words such as "simple".
-        if intent.dish in {'bibimbap', 'stew', 'soup', 'stirfry', 'snack'} and not self.dish_match(profile, intent.dish):
+        if intent.dish in {'bibimbap', 'stew', 'soup', 'stirfry', 'braise', 'snack'} and not self.dish_match(profile, intent.dish):
             return False
         return True
 
