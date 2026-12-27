@@ -1,55 +1,58 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+// The three brand colors are taken from the design reference.
+// Olive's incomplete HEX is reconstructed from RGB (115, 140, 76).
+export const brandColors = {
+  primary: '#3C5936',
+  secondary: '#738C4C',
+  sage: '#BDC9AB',
 } as const;
+
+export const palette = {
+  ...brandColors,
+  background: '#FCFBF6',
+  surface: '#F0F3E8',
+  white: '#FFFFFF',
+  ink: '#263B25',
+  muted: '#59654E',
+  line: '#D5DDCD',
+  selected: brandColors.sage,
+  error: '#9A2424',
+  timelineFirst: '#DCE6D3',
+  timelineSecond: brandColors.sage,
+  timelineDone: '#E9EBE6',
+} as const;
+
+const light = {
+  text: palette.ink,
+  background: palette.background,
+  backgroundElement: palette.surface,
+  backgroundSelected: palette.selected,
+  textSecondary: palette.muted,
+} as const;
+
+// Only a light theme has been designed so far.
+export const Colors = { light, dark: light } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export const FontFamily = {
+  display: 'NanumBarunpen',
+  body: 'NanumSquare',
+} as const;
+
+export const Fonts = {
+  ...Platform.select({
+    ios: { serif: 'ui-serif', mono: 'ui-monospace' },
+    default: { serif: 'serif', mono: 'monospace' },
+    web: { serif: 'var(--font-serif)', mono: 'var(--font-mono)' },
+  }),
+  sans: FontFamily.body,
+  rounded: FontFamily.display,
+  ...FontFamily,
+};
 
 export const Spacing = {
   half: 2,

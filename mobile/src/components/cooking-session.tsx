@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Action, Heading, palette, Screen, ui } from './primitives';
+import { Fonts } from '@/constants/theme';
 import { CookingTimeline } from './cooking-timeline';
 import { duration, prepTotal, readySteps, recipeName, stepKey, stepMeta, timeLabel, type ActiveSteps } from '@/lib/cooking';
 import type { Recipe, Schedule, ScheduleItem } from '@/lib/api';
@@ -61,7 +62,7 @@ export function CookingSession({ plan, recipes, burners, onClose }: { plan: Sche
       <Text style={ui.muted}>{recipeName(recipes, s.recipe_id)}</Text>
       <Text style={large ? ui.title : ui.heading}>{s.description}</Text>
       <Text style={ui.muted}>{s.burner == null ? '불 없이' : `화구 ${s.burner}`}{meta?.cookware ? ` · ${meta.cookware}` : ''} · {meta?.minutes_estimated === false ? '원문' : '예상'} {duration(s)}분</Text>
-      <Text style={{ color: palette.ink, fontSize: large ? 36 : 25, fontVariant: ['tabular-nums'] }}>{timeLabel(left)}</Text>
+      <Text style={{ color: palette.primary, fontFamily: Fonts.body, fontSize: large ? 36 : 25, fontVariant: ['tabular-nums'] }}>{timeLabel(left)}</Text>
       {isRunning && !large ? <View style={styles.track}><View style={[styles.progress, { width: `${Math.min(100, Math.max(0, 100 * (1 - left / (duration(s) * 60))))}%` }]} /></View> : null}
       {isRunning && left === 0 ? <Text style={ui.muted}>예상 시간 경과 · 실제 완료 상태를 확인해 주세요.</Text> : null}
       {!isRunning && meta?.continuous_from != null ? <Text style={ui.muted}>앞 단계와 같은 화구에서 바로 이어서 진행</Text> : null}
@@ -89,7 +90,7 @@ export function CookingSession({ plan, recipes, burners, onClose }: { plan: Sche
             const blocked = !checked && deps.some(d => !prepDone.includes(`${s.recipe_id}:${d}`));
             const requiredByChecked = checked && prep.some(p => prepDone.includes(stepKey(p)) && (stepMeta(recipes, p)?.depends_on ?? []).includes(s.step_no));
             return <Pressable key={key} accessibilityRole="checkbox" accessibilityState={{ checked, disabled: blocked || requiredByChecked }} disabled={blocked || requiredByChecked} onPress={() => setPrepDone(prev => checked ? prev.filter(k => k !== key) : [...prev, key])} style={[ui.row, ui.line, (blocked || requiredByChecked) && { opacity: 0.55 }]}>
-              <View style={[styles.check, checked && { backgroundColor: palette.ink }]}>{checked ? <Text style={{ color: '#fff' }}>✓</Text> : null}</View>
+              <View style={[styles.check, checked && { backgroundColor: palette.primary }]}>{checked ? <Text style={{ color: palette.white }}>✓</Text> : null}</View>
               <View style={{ flex: 1 }}><Text style={[ui.text, checked && { textDecorationLine: 'line-through' }]}>{s.description}</Text><Text style={ui.muted}>{stepMeta(recipes, s)?.minutes_estimated === false ? '' : '예상 '}{s.minutes}분</Text></View>
             </Pressable>;
           })}
@@ -129,5 +130,5 @@ const styles = StyleSheet.create({
   task: { padding: 12, gap: 8, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.background, borderRadius: 6 },
   check: { width: 23, height: 23, borderWidth: 1, borderColor: palette.ink, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   track: { height: 5, backgroundColor: palette.line, borderRadius: 4, overflow: 'hidden' },
-  progress: { height: 5, backgroundColor: palette.muted },
+  progress: { height: 5, backgroundColor: palette.secondary },
 });

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Action, palette, ui } from './primitives';
+import { Fonts } from '@/constants/theme';
 import { packLanes, recipeName, stepKey, stepMeta } from '@/lib/cooking';
 import type { Recipe, Schedule, ScheduleItem } from '@/lib/api';
 
@@ -30,11 +31,11 @@ export function CookingTimeline({ plan, recipes, burners, elapsed, done }: { pla
           {ticks.map(tick => <View pointerEvents="none" key={tick} style={{ position: 'absolute', top: tick * pxPerMinute, left: 0, right: 0, borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.line }}><Text style={[ui.muted, { width: axisWidth }]}>{tick}분</Text></View>)}
           <View style={{ width: axisWidth }} />
           {lanes.map((packed, col) => <View key={col} style={{ width: widths[col], height, borderLeftWidth: StyleSheet.hairlineWidth, borderColor: palette.line }}>
-            {packed.lanes.map(({ item, lane }) => <Pressable key={stepKey(item)} accessibilityRole="button" accessibilityLabel={`${recipeName(recipes, item.recipe_id)} ${item.description} ${item.start}분부터 ${item.end}분까지`} onPress={() => setFocused(item)} style={{ position: 'absolute', top: item.start * pxPerMinute + 1, left: lane * baseWidth + 2, width: baseWidth - 4, height: Math.max(1, (item.end - item.start) * pxPerMinute - 2), padding: 3, backgroundColor: done.includes(stepKey(item)) ? '#ddd' : recipes[0]?.id === item.recipe_id ? '#eee' : '#d4d4d4', overflow: 'hidden', borderWidth: 1, borderColor: palette.line }}>
-              <Text numberOfLines={Math.max(1, Math.floor((item.end - item.start) * pxPerMinute / 17))} style={{ fontSize: 12, lineHeight: 16, color: palette.ink }}>{item.description}</Text>
+            {packed.lanes.map(({ item, lane }) => <Pressable key={stepKey(item)} accessibilityRole="button" accessibilityLabel={`${recipeName(recipes, item.recipe_id)} ${item.description} ${item.start}분부터 ${item.end}분까지`} onPress={() => setFocused(item)} style={{ position: 'absolute', top: item.start * pxPerMinute + 1, left: lane * baseWidth + 2, width: baseWidth - 4, height: Math.max(1, (item.end - item.start) * pxPerMinute - 2), padding: 3, backgroundColor: done.includes(stepKey(item)) ? palette.timelineDone : recipes[0]?.id === item.recipe_id ? palette.timelineFirst : palette.timelineSecond, overflow: 'hidden', borderWidth: 1, borderColor: palette.line }}>
+              <Text numberOfLines={Math.max(1, Math.floor((item.end - item.start) * pxPerMinute / 17))} style={{ fontFamily: Fonts.body, fontSize: 12, lineHeight: 16, color: palette.ink }}>{item.description}</Text>
             </Pressable>)}
           </View>)}
-          {elapsed >= 0 && <View pointerEvents="none" style={{ position: 'absolute', top: Math.min(height - 1, elapsed / 60 * pxPerMinute), left: axisWidth, right: 0, height: 2, backgroundColor: '#555' }} />}
+          {elapsed >= 0 && <View pointerEvents="none" style={{ position: 'absolute', top: Math.min(height - 1, elapsed / 60 * pxPerMinute), left: axisWidth, right: 0, height: 2, backgroundColor: palette.primary }} />}
         </View>
       </View>
     </ScrollView>

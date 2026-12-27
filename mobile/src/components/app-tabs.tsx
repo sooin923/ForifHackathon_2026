@@ -1,15 +1,17 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
-import { Colors } from '@/constants/theme';
+import { Fonts, palette } from '@/constants/theme';
 
 export default function AppTabs() {
-  const colors = Colors.light;
-
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
+      backgroundColor={palette.background}
+      indicatorColor={palette.sage}
+      iconColor={{ default: palette.muted, selected: palette.primary }}
+      labelStyle={{
+        default: { color: palette.muted, fontFamily: Fonts.body },
+        selected: { color: palette.primary, fontFamily: Fonts.body },
+      }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>냉장고</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="refrigerator" md="kitchen" />

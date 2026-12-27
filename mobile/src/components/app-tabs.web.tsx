@@ -1,7 +1,7 @@
 import { Tabs, TabList, TabTrigger, TabSlot, type TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentProps } from 'react';
 import { Pressable, Text, StyleSheet } from 'react-native';
-import { palette } from './primitives';
+import { Fonts, palette } from '@/constants/theme';
 
 export default function AppTabs() {
   return (
@@ -19,8 +19,8 @@ export default function AppTabs() {
 type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> & Pick<ComponentProps<typeof Pressable>, 'ref'>;
 function TabButton({ children, isFocused, ...props }: TabButtonProps) {
   return (
-    <Pressable {...props} style={({ pressed }) => [styles.tab, pressed && { opacity: 0.6 }]}>
-      <Text style={{ color: isFocused ? palette.ink : palette.muted, fontWeight: isFocused ? '700' : '400' }}>{children}</Text>
+    <Pressable {...props} style={({ pressed }) => [styles.tab, isFocused && { backgroundColor: palette.surface }, pressed && { opacity: 0.6 }]}>
+      <Text style={{ fontFamily: Fonts.body, color: isFocused ? palette.primary : palette.muted }}>{children}</Text>
     </Pressable>
   );
 }
