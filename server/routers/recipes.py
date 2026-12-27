@@ -8,6 +8,7 @@ from models import (Recipe, RecipeIngredient, RecipeStep, ScheduleStep,
                     StepDependency, Ingredient)
 from foods import find_food_id
 from routers import search
+from routers.schedules import scheduled_ids
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -98,13 +99,10 @@ def list_recipes(q: Optional[str] = None, db: Session = Depends(get_db)):
     query = db.query(Recipe)
     if q:
         query = query.filter(Recipe.title.contains(q))
-    steps = {}
-    for s in db.query(ScheduleStep):
-        steps.setdefault(s.recipe_id, []).append(
-            None not in (s.minutes, s.uses_burner, s.needs_hands, s.is_prep))
+    ready = scheduled_ids(db)
     return [{"id": r.id, "title": r.title, "image_url": r.image_url,
              "cooking_time": r.cooking_time,
-             "has_schedule": r.id in steps and all(steps[r.id])} for r in query.order_by(Recipe.created_at.desc())]
+             "has_schedule": r.id in ready} for r in query.order_by(Recipe.created_at.desc())]
 
 
 @router.get("/recipes/{recipe_id}")

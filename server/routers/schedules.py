@@ -11,6 +11,18 @@ from scheduling import MAX_BURNERS, MAX_RECIPES, ScheduleError, make_schedule
 router = APIRouter()
 
 
+def scheduled_ids(db: Session, recipe_ids=None) -> set:
+    """순서표를 만들 수 있는(has_schedule) 레시피 id. 단계가 있고 필수 값에 null이 없어야 한다."""
+    query = db.query(ScheduleStep)
+    if recipe_ids is not None:
+        query = query.filter(ScheduleStep.recipe_id.in_(recipe_ids))
+    ok = {}
+    for s in query:
+        ok[s.recipe_id] = ok.get(s.recipe_id, True) and None not in (
+            s.minutes, s.uses_burner, s.needs_hands, s.is_prep)
+    return {recipe_id for recipe_id, ready in ok.items() if ready}
+
+
 class ScheduleIn(BaseModel):
     recipe_ids: List[str] = Field(min_length=1, max_length=MAX_RECIPES)
     burners: int = Field(ge=1, le=MAX_BURNERS)

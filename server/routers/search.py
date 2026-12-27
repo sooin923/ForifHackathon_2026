@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from db import get_db
 from models import Ingredient, Recipe, RecipeIngredient
 from recipe_rag import search as rag
+from routers.schedules import scheduled_ids
 
 router = APIRouter()
 
@@ -29,6 +30,7 @@ def search_recipes(body: SearchIn, db: Session = Depends(get_db)):
         hits = rag.search(body.query, list(have), body.max_minutes, body.top_k)
     except RuntimeError as e:  # 키·색인·패키지 없음, API 호출 실패
         raise HTTPException(503, f"검색을 사용할 수 없습니다: {e}")
+    ready = scheduled_ids(db, [hit["id"] for hit in hits])
     out = []
     for hit in hits:
         r = db.get(Recipe, hit["id"])
@@ -37,6 +39,7 @@ def search_recipes(body: SearchIn, db: Session = Depends(get_db)):
         ings = db.query(RecipeIngredient).filter_by(recipe_id=r.id).order_by(RecipeIngredient.id)
         out.append({"id": r.id, "title": r.title, "image_url": r.image_url,
                     "cooking_time": r.cooking_time, "score": hit["score"],
+                    "has_schedule": r.id in ready,
                     "ingredients": [{"name": i.name, "food_id": i.food_id, "amount": i.amount,
                                      "in_fridge": i.food_id in have} for i in ings]})
     return out

@@ -173,7 +173,7 @@ search(query="간단한 국물 요리", have=[12, 31, 45], max_minutes=20, top_k
 ```json
 [
   {
-    "id": "mfds_123", "title": "두부 된장국", "image_url": null, "cooking_time": 20, "score": 0.92,
+    "id": "mfds_123", "title": "두부 된장국", "image_url": null, "cooking_time": 20, "score": 0.92, "has_schedule": false,
     "ingredients": [
       {"name": "두부", "food_id": 60, "amount": "1/2모", "in_fridge": true},
       {"name": "된장", "food_id": 50, "amount": "1큰술", "in_fridge": false}

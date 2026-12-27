@@ -8,7 +8,27 @@ from .prepare import FoodDictionary, make_embed_text
 
 CANDIDATES = 50
 RRF_K = 60
-PANTRY = {"소금", "후추", "식용유", "물", "설탕"}
+# 양념·향신 재료: 있어도 없어도 순위에 조금만 반영한다. 나머지는 모두 주재료로 본다.
+SEASONING_WEIGHT = 0.1
+PANTRY = set("""
+소금 굵은소금 꽃소금 천일염 함초소금 볶은소금 저염소금 버섯마늘소금 후추 흑후추 백후추 통후추
+설탕 흑설탕 황설탕 올리고당 물엿 꿀 조청 알룰로스 스테비아
+식초 현미식초 사과식초 발사믹식초 레몬즙 레몬주스 라임즙 라임주스 매실청 매실액
+간장 진간장 국간장 양조간장 저염간장 저염국간장 맛간장 액젓 어간장 멸치액젓 까나리액젓 새우젓
+된장 저염된장 미소된장 고추장 쌈장 춘장 두반장 고춧가루 고운고춧가루 굵은고춧가루 고추기름
+참기름 들기름 식용유 올리브유 카놀라유 포도씨유 현미유 콩기름 식물성기름 마늘기름
+참깨 통깨 깨소금 검은깨 깨 들깨가루
+겨자 겨자가루 연겨자 와사비 고추냉이 머스터드 홀그레인머스터드 마요네즈 케첩 굴소스 우스터소스
+칠리소스 핫소스 돈가스소스 데리야키소스 발사믹소스
+미림 맛술 조미술 미향 청주 소주 정종 화이트와인 레드와인 와인 요리당
+물 얼음 쌀뜨물 육수 멸치육수 다시마육수 채소육수 닭육수 사골육수 쇠고기육수 다시물
+오레가노 건오레가노 바질 바질가루 로즈마리 타임 파슬리 파슬리가루 월계수잎 커민 정향 계피 통계피 계핏가루
+전분 감자전분 옥수수전분 물전분 베이킹파우더 베이킹소다
+마늘 다진마늘 마늘가루 생강 생강즙 생강가루 양파즙
+파 대파 쪽파 실파 다진파 고추 풋고추 청양고추 홍고추 건고추 실고추
+""".split())
+CONDIMENT_LINE = "음식 유형: 양념장"  # make_embed_text가 만드는 줄
+UNKNOWN_TIME_SCORE = 0.5  # 시간을 모르면 30분 요리와 같은 점수 (유리하지도 불리하지도 않게)
 
 
 def reciprocal_rank_fusion(vector, lexical):
@@ -22,8 +42,8 @@ def reciprocal_rank_fusion(vector, lexical):
 def ingredient_features(metadata, have, pantry_ids):
     ids = set(json.loads(metadata["food_ids"]))
     unknown = metadata["unknown_ingredients"]
-    # Basic pantry ingredients remain real ingredients; reduce their ranking penalty only.
-    weight = lambda id_: 0.35 if id_ in pantry_ids else 1.0
+    # 사전에 없는 재료(unknown)는 양념인지 알 수 없으므로 부족한 주재료로 센다.
+    weight = lambda id_: SEASONING_WEIGHT if id_ in pantry_ids else 1.0
     total = sum(weight(id_) for id_ in ids) + unknown
     matched = sum(weight(id_) for id_ in ids & have)
     missing = sum(weight(id_) for id_ in ids - have) + unknown
@@ -38,15 +58,15 @@ def rerank(candidates, metadata, have, pantry_ids, max_minutes=None, has_query=T
         if max_minutes is not None and minutes >= 0 and minutes > max_minutes:
             continue
         coverage, missing = ingredient_features(record, have, pantry_ids)
-        time_score = 0.0 if minutes < 0 else 1 / (1 + minutes / 30)
+        time_score = UNKNOWN_TIME_SCORE if minutes < 0 else 1 / (1 + minutes / 30)
         if has_query:
             value = 0.60 * relevance + 0.23 * coverage + 0.12 / (1 + missing) + 0.05 * time_score
         else:
             value = 0.72 * coverage + 0.23 / (1 + missing) + 0.05 * time_score
-        # Unknown times are retained, with scores below known-time recipes.
-        # This is a deterministic ranking score, not a probability.
-        score = 0.5 + 0.5 * value if minutes >= 0 else 0.499999 * value
-        ranked.append((id_, score))
+        if max_minutes is not None:
+            # 시간 제한을 걸었을 때만, 제한 안인지 확인할 수 없는 레시피를 확인된 것 뒤에 둔다.
+            value = 0.5 + 0.5 * value if minutes >= 0 else 0.499999 * value
+        ranked.append((id_, value))
     return [{"id": id_, "score": round(score, 6)} for id_, score in sorted(ranked, key=lambda pair: (-pair[1], pair[0]))]
 
 
@@ -76,6 +96,7 @@ class RecipeSearch:
         self.ids = sorted(records["ids"])
         self.metadata = dict(zip(records["ids"], records["metadatas"]))
         docs = dict(zip(records["ids"], records["documents"]))
+        self.condiments = {id_ for id_, doc in docs.items() if CONDIMENT_LINE in (doc or "").splitlines()}
         self.tokens = [self.tokenize(docs[id_]) or ["__empty__"] for id_ in self.ids]
         self.bm25 = self.bm25_type(self.tokens) if self.tokens else None
 
@@ -97,6 +118,8 @@ class RecipeSearch:
             if not eligible:
                 return []
             if not query:
+                # 쌈장·된장 같은 양념장은 식사 추천에서 뺀다. 검색어로 찾으면 나온다.
+                eligible = [id_ for id_ in eligible if id_ not in self.condiments]
                 return rerank(dict.fromkeys(eligible, 0), self.metadata, have, self.pantry_ids, max_minutes, False)[:top_k]
             vector, lexical = [], []
             count = min(max(CANDIDATES, top_k * 2), len(eligible))

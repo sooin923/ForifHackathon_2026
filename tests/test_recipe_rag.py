@@ -12,7 +12,7 @@ from recipe_rag.config import DIMENSIONS
 from recipe_rag.embeddings import Embeddings
 from recipe_rag.index import index_record
 from recipe_rag.prepare import FoodDictionary, group_rows, mafra_recipe, mfds_recipe, parse_mfds_ingredients, parse_minutes, parse_servings
-from recipe_rag.search import RecipeSearch, reciprocal_rank_fusion, rerank
+from recipe_rag.search import PANTRY, RecipeSearch, reciprocal_rank_fusion, rerank
 
 
 class TestRecipeData(unittest.TestCase):
@@ -95,8 +95,21 @@ class TestRecipeData(unittest.TestCase):
         ranked = rerank(dict.fromkeys(meta, 0.8), meta, {a}, set(), 20)
         self.assertEqual([x["id"] for x in ranked], ["matched", "missing", "unknown"])
         self.assertEqual(set(ranked[0]), {"id", "score"})
+        # 시간 제한이 없으면 시간을 모르는 레시피도 재료가 맞으면 앞에 온다
+        ranked = rerank(dict.fromkeys(meta, 0.8), meta, {a}, set())
+        self.assertLess([x["id"] for x in ranked].index("unknown"), [x["id"] for x in ranked].index("missing"))
         fusion = reciprocal_rank_fusion(["a", "b"], ["b", "c"])
         self.assertGreater(fusion["b"], fusion["a"])
+
+    def test_ranking_prefers_main_ingredients_over_seasoning(self):
+        ids = {name: self.foods.resolve(name) for name in PANTRY}
+        self.assertEqual([name for name, id_ in ids.items() if id_ is None], [])
+        def meta(*names):
+            return {"food_ids": json.dumps([self.foods.resolve(n) for n in names]), "unknown_ingredients": 0, "cooking_time": -1}
+        records = {"seasoning_only": meta("콩", "간장", "참기름", "설탕"), "main": meta("두부", "소금", "고춧가루", "식초")}
+        have = {self.foods.resolve(n) for n in ("두부", "간장", "참기름", "설탕")}
+        ranked = rerank(dict.fromkeys(records, 0), records, have, set(ids.values()), None, False)
+        self.assertEqual(ranked[0]["id"], "main")
 
     def test_embedding_cache_with_mock(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -169,6 +182,10 @@ class TestRecipeData(unittest.TestCase):
             self.assertEqual(searcher.search("두부", [self.foods.resolve("두부")], 15)[0]["id"], "user_111")
             self.assertEqual(searcher.search("", [self.foods.resolve("두부")])[0]["id"], "user_111")
             self.assertEqual(searcher.search("두부", [], 5), [])
+            searcher.add_recipe({**recipe, "id": "user_222", "title": "테스트 쌈장", "category": "양념장"})
+            self.assertEqual([x["id"] for x in searcher.search("", [self.foods.resolve("두부")])], ["user_111"])
+            self.assertIn("user_222", [x["id"] for x in searcher.search("쌈장", [])])
+            collection.rows.pop("user_222")
             recipe["title"] = "테스트 수정 두부"
             searcher.add_recipe(recipe)
             self.assertEqual(len(searcher.ids), 1)
