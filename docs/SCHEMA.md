@@ -213,6 +213,16 @@ search(query="간단한 국물 요리", have=[12, 31, 45], max_minutes=20, top_k
 {"url": "https://www.youtube.com/watch?v=..."}
 ```
 
+응답은 `id`만 없는 위 레시피 JSON이고 `schedule_steps`까지 채워져 있다. 확인·수정한 뒤 그대로 `POST /recipes`로 보내면 된다. AI를 두 번 부르므로 오래 걸릴 수 있다. 실패하면 `detail`에 이유를 담아 돌려준다.
+
+| 상태 | 뜻 |
+| --- | --- |
+| 422 | 요청이 잘못됐거나 글에서 레시피를 찾지 못함 |
+| 502 | AI 호출이나 변환 실패. 다시 시도할 수 있다 |
+| 503 | 서버에서 영상 분석을 쓸 수 없음(패키지나 설정 문제) |
+
+`POST /recipes`에 `steps`는 있고 `schedule_steps`가 비어 있으면(직접 입력했거나 조리 단계를 고친 경우) 서버가 저장을 먼저 끝내고, 응답을 보낸 뒤 순서표 단계를 만들어 넣는다. 끝나면 `GET /recipes`의 `has_schedule`이 true가 된다. 변환에 실패하거나 확인하지 못한 값이 있으면 false로 남는다.
+
 `POST /schedules` 요청. 화구 3개 이상은 3으로 보낸다.
 
 ```json

@@ -18,7 +18,9 @@ class TestServerApi(unittest.TestCase):
         with mock.patch.dict(os.environ, {"DATABASE_URL": "sqlite://"}):
             import db
         from fastapi import HTTPException
-        from routers import ingredients, recipes
+        from routers import analyze, ingredients, recipes
+        from fastapi import BackgroundTasks
+        cls.analyze, cls.background = analyze, BackgroundTasks
         assert str(db.engine.url) == "sqlite://"
         cls.db, cls.error, cls.ingredients, cls.recipes = db, HTTPException, ingredients, recipes
 
@@ -32,6 +34,7 @@ class TestServerApi(unittest.TestCase):
         patcher = mock.patch.object(self.recipes.search, "add_recipe")
         self.add_recipe = patcher.start()
         self.addCleanup(patcher.stop)
+        self.tasks = self.background()
 
     def step(self, no, **changes):
         return {"step_no": no, "description": "굽기", "minutes": 3, "minutes_estimated": True, "uses_burner": True,
@@ -41,7 +44,56 @@ class TestServerApi(unittest.TestCase):
     def save(self, **changes):
         body = {"title": "계란밥", "steps": [{"order_no": 1, "description": "굽는다"}],
                 "schedule_steps": [self.step(1), self.step(2, depends_on=[1], continuous_from=1)], **changes}
-        return self.recipes.save_recipe(self.recipes.RecipeIn(**body), self.session)
+        return self.recipes.save_recipe(self.recipes.RecipeIn(**body), self.tasks, self.session)
+
+    def test_missing_schedule_is_made_after_saving(self):
+        self.save()
+        self.assertEqual(self.tasks.tasks, [])  # 이미 있으면 다시 만들지 않는다
+        saved = self.save(schedule_steps=[])
+        task, = self.tasks.tasks
+        with mock.patch.object(self.recipes, "convert_recipe", return_value=[self.step(1), self.step(2, depends_on=[1])]) as convert, \
+                mock.patch.object(self.recipes, "SessionLocal", self.db.SessionLocal):
+            task.func(*task.args)
+            task.func(*task.args)  # 두 번 불려도 한 번만 넣는다
+        self.assertEqual(convert.call_args[0][0]["steps"], saved["steps"])
+        self.session.expire_all()
+        steps = self.recipes.get_recipe(saved["id"], self.session)["schedule_steps"]
+        self.assertEqual([s["depends_on"] for s in steps], [[], [1]])
+        other = self.save(title="실패", schedule_steps=[])
+        with mock.patch.object(self.recipes, "convert_recipe", side_effect=RuntimeError("실패")):
+            self.recipes.make_schedule_steps(other)
+        self.assertEqual(self.recipes.get_recipe(other["id"], self.session)["schedule_steps"], [])
+
+    def test_analyze_result_can_be_saved(self):
+        found = {"title": " 계란밥 ", "servings": 1, "ingredients": [{"name": "계란", "amount": "2개"}, {"name": " ", "amount": None}],
+                 "steps": [{"order_no": 5, "description": "비빈다"}, {"order_no": 2, "description": "굽는다"}]}
+        run = lambda **body: self.analyze.analyze_recipe(self.analyze.AnalyzeIn(**body))
+        with mock.patch.object(self.analyze, "parse_text", return_value=found), \
+                mock.patch.object(self.analyze, "_from_video", return_value=found), \
+                mock.patch.object(self.analyze, "convert_recipe", return_value=[self.step(1)]) as convert:
+            draft = run(text="계란밥 만드는 법")
+            self.assertEqual(run(url="https://youtu.be/abc")["source_url"], "https://youtu.be/abc")
+            self.assertNotIn("id", draft)
+            self.assertEqual([(s["order_no"], s["description"]) for s in draft["steps"]], [(1, "굽는다"), (2, "비빈다")])
+            self.assertIsNotNone(draft["ingredients"][0]["food_id"])
+            self.assertEqual(self.session.query(self.models.Recipe).count(), 0)
+            for body, status in (({}, 422), ({"text": "a", "url": "https://youtu.be/a"}, 422),
+                                 ({"url": "https://example.com/youtube.com"}, 422), ({"text": "a" * 20_001}, 422)):
+                with self.subTest(body=str(body)[:40]), self.assertRaises(self.error) as e:
+                    run(**body)
+                self.assertEqual(e.exception.status_code, status)
+            convert.side_effect = ValueError("규칙에 안 맞음")
+            with self.assertRaises(self.error) as e:
+                run(text="계란밥")
+            self.assertEqual(e.exception.status_code, 502)
+            found["steps"] = []
+            with self.assertRaises(self.error) as e:
+                run(text="안녕하세요")
+            self.assertEqual(e.exception.status_code, 422)
+        for i in draft["ingredients"]:
+            self.session.add(self.models.Food(id=i["food_id"], name=i["name"]))
+        self.session.commit()
+        self.assertEqual(self.save(**draft)["title"], "계란밥")
 
     def test_valid_recipe_and_unknown_values_are_saved(self):
         saved = self.save(title=" 계란밥 ")
