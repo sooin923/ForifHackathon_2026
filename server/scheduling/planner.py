@@ -1,4 +1,4 @@
-"""조리 순서 계산. 기준은 README의 '조리 순서 계산 기준'.
+"""조리 순서 계산. 기준은 docs/SCHEDULING.md의 '조리 순서 계산 기준'.
 
 점수 = 총 조리 시간 + (단계가 끝난 뒤 기다린 시간 x 등급별 점수)의 합
 
@@ -30,7 +30,7 @@ class ScheduleError(ValueError):
 
 
 def make_schedule(recipes, burners):
-    """recipes: {recipe_id: schedule_steps}. README의 POST /schedules 응답을 반환한다."""
+    """recipes: {recipe_id: schedule_steps}. docs/SCHEMA.md의 POST /schedules 응답을 반환한다."""
     if not 1 <= len(recipes) <= MAX_RECIPES:
         raise ValueError(f"메뉴는 1~{MAX_RECIPES}개여야 합니다")
     if not 1 <= burners <= MAX_BURNERS:

@@ -1,0 +1,227 @@
+# 스키마와 API
+
+앱, 서버, 데이터 담당 모두 이 형식을 따른다. 순서표 점수 계산은 [조리 순서 계산 기준](SCHEDULING.md#조리-순서-계산-기준)에 있다.
+
+## DB 스키마 (SQLite)
+
+```sql
+PRAGMA foreign_keys = ON;       -- 연결할 때마다 실행
+
+-- 재료 사전
+CREATE TABLE foods (
+  id INTEGER PRIMARY KEY,       -- 한번 부여하면 바꾸지 않음
+  name TEXT NOT NULL UNIQUE
+);
+CREATE TABLE food_synonyms (    -- 달걀 -> 계란의 id
+  synonym TEXT PRIMARY KEY,
+  food_id INTEGER NOT NULL REFERENCES foods(id)
+);
+
+-- 내 냉장고
+CREATE TABLE ingredients (
+  id INTEGER PRIMARY KEY,
+  food_id INTEGER REFERENCES foods(id),   -- 사전에 없으면 null
+  name TEXT NOT NULL,
+  amount TEXT
+);
+
+-- 레시피
+CREATE TABLE recipes (
+  id TEXT PRIMARY KEY,          -- mfds_123, mafra_45, user_1
+  source TEXT NOT NULL,         -- mfds, mafra, user
+  title TEXT NOT NULL,
+  category TEXT,
+  servings INTEGER,             -- 숫자로 확정할 수 없으면 null
+  servings_raw TEXT,            -- 원문
+  cooking_time INTEGER,         -- 분, 확정할 수 없으면 null
+  cooking_time_raw TEXT,        -- 원문
+  difficulty TEXT,
+  ingredients_raw TEXT,
+  embed_text TEXT,
+  source_url TEXT,
+  image_url TEXT,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE recipe_ingredients (
+  id INTEGER PRIMARY KEY,
+  recipe_id TEXT NOT NULL REFERENCES recipes(id),
+  food_id INTEGER REFERENCES foods(id),
+  name TEXT NOT NULL,           -- 원문 재료명
+  amount TEXT
+);
+CREATE TABLE recipe_steps (     -- 원문 조리단계 그대로
+  recipe_id TEXT NOT NULL REFERENCES recipes(id),
+  order_no INTEGER NOT NULL,
+  description TEXT NOT NULL,
+  PRIMARY KEY (recipe_id, order_no)
+);
+
+-- 순서표용으로 쪼갠 단계
+CREATE TABLE schedule_steps (
+  recipe_id TEXT NOT NULL REFERENCES recipes(id),
+  step_no INTEGER NOT NULL,
+  description TEXT NOT NULL,
+  minutes INTEGER,                         -- 모르면 null
+  minutes_estimated INTEGER,               -- 원문에 없어 예상한 시간이면 1
+  uses_burner INTEGER,                     -- 불을 쓰는가 (1/0, 모르면 null)
+  cookware TEXT,                           -- 냄비, 팬 (둘이면 냄비1, 냄비2)
+  needs_hands INTEGER,                     -- 옆에 붙어 있어야 하는가 (1/0, 모르면 null)
+  is_prep INTEGER,                         -- 불 켜기 전에 할 일인가 (1/0, 모르면 null)
+  wait_level INTEGER CHECK (wait_level IN (1, 2, 3)),  -- 방치 등급, 3이 가장 나빠짐
+  continuous_from INTEGER,                 -- 같은 화구·도구에서 끊지 않고 이어야 하는 앞 단계
+  PRIMARY KEY (recipe_id, step_no),
+  FOREIGN KEY (recipe_id, continuous_from) REFERENCES schedule_steps(recipe_id, step_no)
+);
+CREATE TABLE step_dependencies (           -- 먼저 끝나야 하는 단계
+  recipe_id TEXT NOT NULL,
+  step_no INTEGER NOT NULL,
+  depends_on INTEGER NOT NULL,
+  PRIMARY KEY (recipe_id, step_no, depends_on),
+  FOREIGN KEY (recipe_id, step_no) REFERENCES schedule_steps(recipe_id, step_no),
+  FOREIGN KEY (recipe_id, depends_on) REFERENCES schedule_steps(recipe_id, step_no)
+);
+```
+
+## 레시피 JSON
+
+없는 값은 null로 두고 추측하지 않는다. 아래 분량과 시간은 예시값이다.
+
+```json
+{
+  "id": "mfds_123",
+  "source": "mfds",
+  "title": "파스타",
+  "category": null,
+  "servings": 1,
+  "servings_raw": "1인분",
+  "cooking_time": 20,
+  "cooking_time_raw": "20분",
+  "difficulty": null,
+  "ingredients_raw": "스파게티면 100g, 마늘 3쪽",
+  "ingredients": [
+    {"name": "스파게티면", "food_id": 12, "amount": "100g"},
+    {"name": "마늘", "food_id": 45, "amount": "3쪽"}
+  ],
+  "steps": [
+    {"order_no": 1, "description": "원문 조리단계 그대로"}
+  ],
+  "embed_text": null,
+  "source_url": null,
+  "image_url": null,
+  "schedule_steps": [
+    {"step_no": 1, "description": "마늘 썰기", "minutes": 3, "minutes_estimated": true, "uses_burner": false, "cookware": null, "needs_hands": true, "is_prep": true, "wait_level": 1, "depends_on": [], "continuous_from": null},
+    {"step_no": 2, "description": "물 끓이기", "minutes": 10, "minutes_estimated": true, "uses_burner": true, "cookware": "냄비", "needs_hands": false, "is_prep": false, "wait_level": 3, "depends_on": [], "continuous_from": null},
+    {"step_no": 3, "description": "면 삶기", "minutes": 8, "minutes_estimated": false, "uses_burner": true, "cookware": "냄비", "needs_hands": false, "is_prep": false, "wait_level": 3, "depends_on": [2], "continuous_from": 2},
+    {"step_no": 4, "description": "소스 볶기", "minutes": 5, "minutes_estimated": true, "uses_burner": true, "cookware": "팬", "needs_hands": true, "is_prep": false, "wait_level": 2, "depends_on": [1], "continuous_from": null},
+    {"step_no": 5, "description": "면과 소스 섞기", "minutes": 2, "minutes_estimated": true, "uses_burner": true, "cookware": "팬", "needs_hands": true, "is_prep": false, "wait_level": 3, "depends_on": [3, 4], "continuous_from": null}
+  ]
+}
+```
+
+### 레시피 데이터 작성 규칙
+
+- `id`: `mfds_{번호}`, `mafra_{번호}`. 사용자가 저장한 레시피는 `user_{번호}`.
+- 없는 값은 null. 추측 금지.
+- 재료는 `food_id`로 통일한다(`name_norm`은 쓰지 않음). 한번 부여한 `food_id`는 바꾸지 않고, 사전에 없는 재료는 null로 둔다.
+- 재료명과 분량은 원문을 보존한다.
+- `servings`는 숫자, `cooking_time`은 분 단위 숫자. 확정할 수 없으면 null로 두고 원문은 `_raw`에 넣는다.
+- 대파/쪽파, 고기 부위, 두부 종류는 합치지 않고 서로 다른 재료로 둔다. 파스타면과 스파게티면처럼 범주와 종류의 관계도 동의어로 합치지 않는다.
+- `embed_text`에는 메뉴명, 음식 유형, 조리법, 주요 재료를 넣는다.
+- 무작위 30개를 원문과 비교해 파싱을 검수한다. `steps`는 원문 그대로 두고, 쪼갠 단계는 `schedule_steps`에만 넣는다.
+- 공공 레시피를 수집할 때 `schedule_steps`는 `[]`로 두고, 나중에 AI가 [조리단계 변환 기준](SCHEDULING.md#조리단계-변환-기준-steps---schedule_steps)으로 `steps`를 변환해 채운다.
+- 추측 금지의 예외는 `minutes`뿐이다. 원문에 없고 [소요 시간 표](SCHEDULING.md#2-소요-시간-minutes)에 있으면 그 값으로 예상하고 `minutes_estimated`를 true로 둔다.
+- `uses_burner`, `needs_hands`, `is_prep`은 확인하지 못했으면 null. false와 구분한다.
+- 단계별 예상 시간의 합으로 `cooking_time`을 덮어쓰지 않는다.
+- `has_schedule`은 저장하지 않고 서버가 계산한다. `schedule_steps`가 있고 `minutes`, `uses_burner`, `needs_hands`, `is_prep`에 null이 없으면 true. 앱은 false인 레시피를 순서표 메뉴로 고를 수 없게 한다.
+
+## API
+
+| API | 하는 일 |
+| --- | --- |
+| `GET /ingredients` | 내 재료 목록 |
+| `POST /ingredients` | 재료 추가. 서버가 이름으로 food_id를 찾는다 |
+| `DELETE /ingredients/{id}` | 재료 삭제 |
+| `GET /recipes?q=파스타` | 레시피 목록, 제목 검색. 레시피마다 `has_schedule`(순서표를 만들 수 있는지) 포함 |
+| `POST /recipes/search` | RAG 검색. 자연어 + 보유 재료로 추천 |
+| `GET /recipes/{id}` | 위 레시피 JSON + 재료마다 `in_fridge` |
+| `POST /recipes/analyze` | 글이나 영상 링크를 AI로 변환. 저장하지 않고 id 없는 레시피 JSON을 반환 |
+| `POST /recipes` | 확인·수정한 레시피 저장. 저장 후 `add_recipe(recipe)`로 검색 색인에 추가 |
+| `POST /schedules` | 레시피들 + 화구 수 -> 순서표 (서버에서 계산하는 안) |
+
+`POST /ingredients` 요청
+
+```json
+{"name": "달걀", "amount": "10개"}
+```
+
+`POST /recipes/search` 요청
+
+```json
+{"query": "두부로 만들 수 있는 국물 요리", "max_minutes": 20, "top_k": 5}
+```
+
+서버가 냉장고 DB에서 보유 재료의 `food_id`를 조회해(null 제외) 검색 함수를 호출한다.
+
+```python
+search(query="간단한 국물 요리", have=[12, 31, 45], max_minutes=20, top_k=5)
+# 검색 순위대로 정렬된 id와 점수만 반환
+# [{"id": "mfds_123", "score": 0.92}, {"id": "mafra_45", "score": 0.85}]
+```
+
+서버가 상세정보와 보유·부족 재료를 붙여 같은 순서로 앱에 응답한다.
+
+```json
+[
+  {
+    "id": "mfds_123", "title": "두부 된장국", "image_url": null, "cooking_time": 20, "score": 0.92,
+    "ingredients": [
+      {"name": "두부", "food_id": 60, "amount": "1/2모", "in_fridge": true},
+      {"name": "된장", "food_id": 50, "amount": "1큰술", "in_fridge": false}
+    ]
+  }
+]
+```
+
+ `add_recipe`가 실패해도 레시피 저장은 유지한다.
+
+`GET /recipes/{id}`의 재료 부분
+
+```json
+{"name": "스파게티면", "food_id": 12, "amount": "100g", "in_fridge": true}
+```
+
+`POST /recipes/analyze` 요청은 둘 중 하나만 보낸다.
+
+```json
+{"text": "면을 8분 삶고..."}
+```
+
+```json
+{"url": "https://www.youtube.com/watch?v=..."}
+```
+
+`POST /schedules` 요청. 화구 3개 이상은 3으로 보낸다.
+
+```json
+{"recipe_ids": ["user_1", "mfds_123"], "burners": 2}
+```
+
+`POST /schedules` 응답. start와 end는 시작 후 몇 분인지, burner는 화구 번호(불을 안 쓰면 null)이다. `is_prep` 단계는 시각 없이 `prep`에 할 순서대로 담고, `items`에는 넣지 않는다.
+
+```json
+{
+  "total_minutes": 18,
+  "prep": [
+    {"recipe_id": "user_1", "step_no": 1, "description": "마늘 썰기", "minutes": 3, "needs_hands": true}
+  ],
+  "items": [
+    {"recipe_id": "user_1", "step_no": 2, "description": "물 끓이기", "start": 0, "end": 10, "burner": 1, "needs_hands": false}
+  ]
+}
+```
+
+`schedule_steps`가 비어 있거나 `minutes`, `uses_burner`, `needs_hands`, `is_prep` 중 null이 있으면 422 오류와 함께 해당 레시피나 단계 목록을 돌려준다. 단계의 앞뒤 관계가 잘못됐을 때도 같다. `step_no`가 null이면 레시피 전체의 문제다.
+
+```json
+{"detail": {"message": "순서표를 만들 수 없습니다", "problems": [{"recipe_id": "mfds_123", "step_no": null, "reason": "schedule_steps가 비어 있습니다"}]}}
+```

@@ -15,7 +15,7 @@ def step(no, minutes, burner=False, tool=None, hands=False, prep=False, wait=1, 
             "wait_level": wait, "depends_on": list(deps), "continuous_from": cont}
 
 
-# README 2부 예시 2, 3
+# docs/SCHEDULING.md 변환 기준의 예시 2, 3
 PASTA = [
     step(1, 2, hands=True, prep=True),
     step(2, 10, True, "냄비", wait=3),
@@ -30,7 +30,7 @@ STEAK = [
 
 
 def score(recipes, starts):
-    """README의 점수. starts: {(recipe_id, step_no): 시작 시각}, 손질 단계 제외."""
+    """docs/SCHEDULING.md의 점수. starts: {(recipe_id, step_no): 시작 시각}, 손질 단계 제외."""
     ends = {(r, s["step_no"]): starts[r, s["step_no"]] + s["minutes"]
             for r, ss in recipes.items() for s in ss if not s["is_prep"]}
     total = max(ends.values())
@@ -45,7 +45,7 @@ def score(recipes, starts):
 
 
 def allowed(recipes, burners, starts):
-    """일부 단계만 정해진 starts가 README의 조건을 지키는지 1분 단위로 확인한다."""
+    """일부 단계만 정해진 starts가 docs/SCHEDULING.md의 조건을 지키는지 1분 단위로 확인한다."""
     steps = {(r, s["step_no"]): s for r, ss in recipes.items() for s in ss}
     for (r, n), start in starts.items():
         for d in steps[r, n]["depends_on"]:
