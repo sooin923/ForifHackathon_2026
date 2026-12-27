@@ -41,7 +41,8 @@ def make_schedule(recipes, burners):
 
     prep = [
         {"recipe_id": recipe_id, "step_no": s["step_no"], "description": s["description"],
-         "minutes": s["minutes"], "needs_hands": s["needs_hands"]}
+         "minutes": s["minutes"], "minutes_estimated": s["minutes_estimated"],
+         "cookware": s["cookware"], "needs_hands": s["needs_hands"]}
         for recipe_id, steps in recipes.items()
         for s in _in_dependency_order(steps) if s["is_prep"]
     ]
@@ -54,8 +55,9 @@ def make_schedule(recipes, burners):
 
     items = [
         {"recipe_id": recipe_id, "step_no": s["step_no"], "description": s["description"],
-         "start": start, "end": start + s["minutes"], "burner": None,
-         "needs_hands": s["needs_hands"]}
+         "start": start, "end": start + s["minutes"],
+         "minutes_estimated": s["minutes_estimated"], "burner": None,
+         "cookware": s["cookware"], "needs_hands": s["needs_hands"]}
         for (recipe_id, s), start in zip(kitchen.steps, starts)
     ]
     kitchen.assign_burners(items)
