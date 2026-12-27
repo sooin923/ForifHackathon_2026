@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+from copy import deepcopy
 
 from .config import DATA, read_jsonl, write_json, write_jsonl
 
@@ -12,6 +13,74 @@ REQUIRED_FOR_SCHEDULE = ("minutes", "uses_burner", "needs_hands", "is_prep")
 
 def steps_hash(steps):
     return hashlib.sha256(json.dumps(steps, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def normalize_generated_schedule(steps):
+    """Repair only logically implied relationships in a new AI response.
+
+    Never guess timing, activities, cookware, burner usage or hands availability.
+    Ambiguous or conflicting continuity constraints must be regenerated, not dropped.
+    Returns a separate copy and an audit trail; existing accepted data is untouched.
+    """
+    if not isinstance(steps, list):
+        raise ValueError("schedule_steps must be a list")
+    normalized = deepcopy(steps)
+    seen, ancestors, used_continuous = {}, {}, set()
+    notes = []
+    for no, step in enumerate(normalized, 1):
+        if not isinstance(step, dict) or set(step) != FIELDS or type(step["step_no"]) is not int or step["step_no"] != no:
+            raise ValueError(f"step {no}: invalid fields or step_no")
+        for field in ("uses_burner", "needs_hands", "is_prep"):
+            if step[field] is not None and type(step[field]) is not bool:
+                raise ValueError(f"step {no}: {field} must be bool or null")
+        deps = step["depends_on"]
+        if not isinstance(deps, list) or any(type(d) is not int or d not in seen for d in deps):
+            raise ValueError(f"step {no}: dependencies must reference earlier step numbers")
+        unique_deps = list(dict.fromkeys(deps))
+        if unique_deps != deps:
+            notes.append(f"자동 보정: {no}단계의 중복 선행 단계 번호 제거.")
+        deps = unique_deps
+
+        continuous = step["continuous_from"]
+        if continuous is not None:
+            if type(continuous) is not int or continuous not in seen or continuous in used_continuous:
+                raise ValueError(f"step {no}: invalid continuous_from; must have one unique earlier predecessor")
+            previous = seen[continuous]
+            if (step["uses_burner"] is not True or previous["uses_burner"] is not True
+                    or not step["cookware"] or step["cookware"] != previous["cookware"]):
+                raise ValueError(f"step {no}: continuous_from requires same active cookware")
+            # A predecessor with an intervening dependency cannot continue immediately.
+            # Do not silently drop the continuous_from constraint or invent a replacement.
+            if any(continuous in ancestors[d] for d in deps):
+                raise ValueError(f"step {no}: continuous_from conflicts with an intervening dependency")
+            if continuous not in deps:
+                deps.append(continuous)
+                notes.append(f"자동 보정: {no}단계의 continuous_from {continuous}을 직접 선행 관계에 추가.")
+            used_continuous.add(continuous)
+
+        # Transitive reduction retains exactly the same precedence reachability.
+        redundant = {d for dep in deps for d in ancestors[dep] if d in deps}
+        if redundant:
+            deps = [d for d in deps if d not in redundant]
+            notes.append(f"자동 보정: {no}단계의 간접 선행 관계 {sorted(redundant)} 제거(선후 관계 유지).")
+        step["depends_on"] = deps
+        anc = set(deps)
+        for dep in deps:
+            anc.update(ancestors[dep])
+
+        if step["is_prep"] is True:
+            known_nonprep = step["uses_burner"] is True or any(
+                seen[d]["uses_burner"] is True or seen[d]["is_prep"] is False for d in anc)
+            unknown = step["uses_burner"] is None or any(
+                seen[d]["uses_burner"] is None or seen[d]["is_prep"] is None for d in anc)
+            if known_nonprep:
+                step["is_prep"] = False
+                notes.append(f"자동 보정: {no}단계는 가열 또는 조리 후 단계에 의존하므로 is_prep=false.")
+            elif unknown:
+                step["is_prep"] = None
+                notes.append(f"자동 보정: {no}단계의 선행 조리 상태가 불확실해 is_prep=null. 검수 필요.")
+        seen[no], ancestors[no] = step, anc
+    return normalized, notes
 
 
 def validate_schedule(steps, require_minutes=False):

@@ -51,6 +51,29 @@ class TestScheduleConversion(unittest.TestCase):
         self.assertEqual(update['schedule_steps'], [])
         self.assertFalse(converter.validate_update(original, update)['has_schedule'])
 
+    def test_normalizes_before_retry(self):
+        original = recipe()
+        response = valid_output()
+        step = response['schedule_steps'][0]
+        response['schedule_steps'].extend([
+            dict(step, step_no=2, depends_on=[1]),
+            dict(step, step_no=3, uses_burner=False, is_prep=True, depends_on=[1, 2]),
+        ])
+        response['source_order_nos'] = [[1], [1], [1]]
+        calls = []
+
+        def requester(*args):
+            calls.append(args)
+            return response, {}
+
+        result = converter.convert_one(original, 'mock-model', 'low', 'prompt', 'rules', requester)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(result['schedule_steps'][2]['depends_on'], [2])
+        self.assertFalse(result['schedule_steps'][2]['is_prep'])
+        self.assertEqual(len(result['review_notes']), 2)
+        self.assertEqual(response['schedule_steps'][2]['depends_on'], [1, 2])
+        self.assertTrue(response['schedule_steps'][2]['is_prep'])
+
     def test_reject_changed_original(self):
         original = recipe()
         update = converter.convert_one(original, 'mock-model', 'low', 'prompt', 'rules', lambda *a: (valid_output(), {}))
@@ -76,6 +99,9 @@ class TestScheduleConversion(unittest.TestCase):
                 self.assertEqual(rows[-1]['schedule_steps'], [])
                 self.assertIsNone(sample['cooking_time'])
                 self.assertEqual(sample['steps'], [{'order_no': 1, 'description': 'water'}])
+                converter.write_json(converter.REPORT, {'failed': {'mfds_pending': 'previous error', 'mfds_123': 'already fixed'}})
+                summary = converter.merge_results(rows, updates[:5], cached, {'_run': 'network error'})
+                self.assertEqual(summary['failed'], {'mfds_pending': 'previous error', '_run': 'network error'})
 
 
 if __name__ == '__main__':
