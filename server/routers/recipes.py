@@ -64,12 +64,6 @@ def _i(v):
     return None if v is None else int(v)
 
 
-def _has_schedule(db: Session, recipe_id: str) -> bool:
-    steps = db.query(ScheduleStep).filter_by(recipe_id=recipe_id).all()
-    return bool(steps) and all(
-        None not in (s.minutes, s.uses_burner, s.needs_hands, s.is_prep) for s in steps)
-
-
 def _recipe_json(db: Session, r: Recipe) -> dict:
     have = {i.food_id for i in db.query(Ingredient) if i.food_id is not None}
     ings = db.query(RecipeIngredient).filter_by(recipe_id=r.id).order_by(RecipeIngredient.id)
@@ -104,9 +98,13 @@ def list_recipes(q: Optional[str] = None, db: Session = Depends(get_db)):
     query = db.query(Recipe)
     if q:
         query = query.filter(Recipe.title.contains(q))
+    steps = {}
+    for s in db.query(ScheduleStep):
+        steps.setdefault(s.recipe_id, []).append(
+            None not in (s.minutes, s.uses_burner, s.needs_hands, s.is_prep))
     return [{"id": r.id, "title": r.title, "image_url": r.image_url,
              "cooking_time": r.cooking_time,
-             "has_schedule": _has_schedule(db, r.id)} for r in query.order_by(Recipe.created_at.desc())]
+             "has_schedule": r.id in steps and all(steps[r.id])} for r in query.order_by(Recipe.created_at.desc())]
 
 
 @router.get("/recipes/{recipe_id}")
