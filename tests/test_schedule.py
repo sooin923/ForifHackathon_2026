@@ -21,6 +21,8 @@ class TestScheduleValidation(unittest.TestCase):
         self.steps[1].update(minutes=None, minutes_estimated=None)
         self.assertFalse(validate_schedule(self.steps)['has_schedule'])
         self.assertEqual(validate_schedule(self.steps)['missing'][0]['fields'], ['minutes'])
+        with self.assertRaisesRegex(ValueError, 'minutes is required'):
+            validate_schedule(self.steps, require_minutes=True)
 
     def test_reject_invalid_fields(self):
         for change in ({'minutes': 0}, {'minutes': None}, {'depends_on': [2]},

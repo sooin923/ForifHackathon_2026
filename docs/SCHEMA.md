@@ -61,7 +61,7 @@ CREATE TABLE schedule_steps (
   recipe_id TEXT NOT NULL REFERENCES recipes(id),
   step_no INTEGER NOT NULL,
   description TEXT NOT NULL,
-  minutes INTEGER,                         -- 모르면 null
+  minutes INTEGER,                         -- 공공 레시피 변환은 1 이상의 정수, 기타 미확인은 null 허용
   minutes_estimated INTEGER,               -- 원문에 없어 예상한 시간이면 1
   uses_burner INTEGER,                     -- 불을 쓰는가 (1/0, 모르면 null)
   cookware TEXT,                           -- 냄비, 팬 (둘이면 냄비1, 냄비2)
@@ -129,7 +129,7 @@ CREATE TABLE step_dependencies (           -- 먼저 끝나야 하는 단계
 - `embed_text`에는 메뉴명, 음식 유형, 조리법, 주요 재료를 넣는다.
 - 무작위 30개를 원문과 비교해 파싱을 검수한다. `steps`는 원문 그대로 두고, 쪼갠 단계는 `schedule_steps`에만 넣는다.
 - 공공 레시피를 수집할 때 `schedule_steps`는 `[]`로 두고, 나중에 AI가 [조리단계 변환 기준](SCHEDULING.md#조리단계-변환-기준-steps---schedule_steps)으로 `steps`를 변환해 채운다.
-- 추측 금지의 예외는 `minutes`뿐이다. 원문에 없고 [소요 시간 표](SCHEDULING.md#2-소요-시간-minutes)에 있으면 그 값으로 예상하고 `minutes_estimated`를 true로 둔다.
+- 추측 금지의 예외는 `minutes`뿐이다. 공공 레시피의 변환 단계는 원문 시간, [소요 시간 표](SCHEDULING.md#2-소요-시간-minutes), 문맥 기반 예상값 순서로 모든 시간을 1 이상의 정수로 채운다. 예상값은 `minutes_estimated: true`로 둔다. 원문 단계가 없으면 `schedule_steps: []`를 유지한다.
 - `uses_burner`, `needs_hands`, `is_prep`은 확인하지 못했으면 null. false와 구분한다.
 - 단계별 예상 시간의 합으로 `cooking_time`을 덮어쓰지 않는다.
 - `has_schedule`은 저장하지 않고 서버가 계산한다. `schedule_steps`가 있고 `minutes`, `uses_burner`, `needs_hands`, `is_prep`에 null이 없으면 true. 앱은 false인 레시피를 순서표 메뉴로 고를 수 없게 한다.

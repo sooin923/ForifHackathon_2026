@@ -66,7 +66,7 @@ class TestScheduleConversion(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             with patch.multiple(converter, DATA=root, OUTPUT=root/'all.jsonl', CHECKPOINT=root/'checkpoint', REPORT=root/'report.json'):
-                converter.write_json(converter.CHECKPOINT / 'mfds_123.json', updates[-1])
+                converter.write_json(converter.CHECKPOINT / 'rules' / 'mfds_123.json', updates[-1])
                 cached = converter.load_saved(rows, updates[:5], 'rules')
                 self.assertEqual(list(cached), ['mfds_123'])
                 summary = converter.merge_results(rows, updates[:5], cached, {})

@@ -14,7 +14,7 @@ def steps_hash(steps):
     return hashlib.sha256(json.dumps(steps, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def validate_schedule(steps):
+def validate_schedule(steps, require_minutes=False):
     if not isinstance(steps, list):
         raise ValueError("schedule_steps must be a list")
     seen, ancestors, used_continuous = {}, {}, set()
@@ -27,6 +27,8 @@ def validate_schedule(steps):
         minutes = step["minutes"]
         estimated = step["minutes_estimated"]
         if minutes is None:
+            if require_minutes:
+                raise ValueError(f"step {no}: minutes is required for converted public recipes")
             if estimated is not None:
                 raise ValueError(f"step {no}: minutes_estimated must be null when time is unknown")
         elif type(minutes) is not int or minutes < 1 or type(estimated) is not bool:
@@ -80,7 +82,7 @@ def merge_demo(path=DATA / "schedule_steps_demo.jsonl"):
         if id_ not in by_id or update["source_steps_sha256"] != steps_hash(by_id[id_]["steps"]):
             raise ValueError(f"{id_}: stale or unknown original steps")
         schedule = update["schedule_steps"]
-        report = validate_schedule(schedule)
+        report = validate_schedule(schedule, require_minutes=True)
         # Check traceability to actual raw step numbers; water-boiling may be a derived exception.
         source_nos = {s["order_no"] for s in by_id[id_]["steps"]}
         provenance = update["source_order_nos"]

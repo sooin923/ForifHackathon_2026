@@ -33,7 +33,7 @@ def validate():
         if set(r) != KEYS or not r["title"] or not r["embed_text"]:
             raise ValueError(f"{id_}: invalid public recipe schema")
         try:
-            validate_schedule(r["schedule_steps"])
+            validate_schedule(r["schedule_steps"], require_minutes=True)
         except ValueError as exc:
             raise ValueError(f"{id_}: invalid schedule_steps: {exc}") from exc
         for field in ("servings", "cooking_time"):
