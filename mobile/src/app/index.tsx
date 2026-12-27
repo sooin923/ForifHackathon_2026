@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Action, Field, Heading, palette, Screen, Status, ui } from '@/components/primitives';
 import { IngredientIcon } from '@/components/ingredient-icon';
 import { BrandIcon } from '@/components/brand-icon';
@@ -10,6 +10,7 @@ import { findFoods, foods } from '@/lib/catalog';
 const PAGE_SIZE = 48;
 
 export default function FridgeScreen() {
+  const { width } = useWindowDimensions();
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -79,18 +80,21 @@ export default function FridgeScreen() {
         <Action quiet compact label="취소" disabled={busy} onPress={() => setSelected(prev => prev.filter(x => x !== id))} />
       </View>)}
     </View> : null}
-    <View style={ui.list}>
+    <View style={styles.catalogGrid}>
       {matches.slice(0, limit).map(f => {
         const registered = have.has(f.id);
         const checked = selected.includes(f.id);
-        return <View key={f.id} style={[ui.line, ui.row, styles.ingredientRow]}>
-          <IngredientIcon foodId={f.id} name={f.name} size={52} />
-          <Text style={[ui.text, { flex: 1 }]}>{f.name}</Text>
-          <Action compact label={registered ? '등록됨' : checked ? '✓' : '+'}
-            accessibilityLabel={`${f.name} ${registered ? '등록됨' : checked ? '선택 해제' : '선택'}`}
-            disabled={busy || registered} selected={checked} style={registered ? undefined : styles.addButton}
-            onPress={() => setSelected(prev => prev.includes(f.id) ? prev.filter(id => id !== f.id) : [...prev, f.id])} />
-        </View>;
+        return <Pressable key={f.id}
+          accessibilityRole="button"
+          accessibilityLabel={`${f.name}, ${registered ? '등록됨' : checked ? '선택 해제' : '선택'}`}
+          accessibilityState={{ selected: checked, disabled: busy || registered }}
+          disabled={busy || registered}
+          onPress={() => setSelected(prev => prev.includes(f.id) ? prev.filter(id => id !== f.id) : [...prev, f.id])}
+          style={({ pressed }) => [styles.catalogTile, width >= 540 ? styles.catalogTileWide : styles.catalogTileNarrow, checked && styles.catalogTileSelected, registered && styles.catalogTileRegistered, pressed && { opacity: 0.72 }]}>
+          <IngredientIcon foodId={f.id} name={f.name} size={58} />
+          <Text numberOfLines={2} style={[ui.text, styles.catalogName]}>{f.name}</Text>
+          <Text style={[ui.muted, checked && styles.catalogSelection]}>{registered ? '등록됨' : checked ? '✓ 선택됨' : '+'}</Text>
+        </Pressable>;
       })}
     </View>
     {matches.length === 0 ? <Text style={ui.muted}>검색 결과가 없습니다.</Text> : null}
@@ -117,5 +121,12 @@ export default function FridgeScreen() {
 
 const styles = StyleSheet.create({
   ingredientRow: { minHeight: 74, gap: 12 },
-  addButton: { width: 44, minWidth: 44, height: 44, paddingHorizontal: 0 },
+  catalogGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  catalogTile: { minHeight: 132, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5, paddingVertical: 10, gap: 3, backgroundColor: palette.white, borderWidth: 1, borderRadius: 18, borderColor: palette.line },
+  catalogTileNarrow: { flexBasis: '31%' },
+  catalogTileWide: { flexBasis: '23.5%' },
+  catalogTileSelected: { borderColor: palette.primary, backgroundColor: palette.surface },
+  catalogTileRegistered: { opacity: 0.58 },
+  catalogName: { textAlign: 'center', lineHeight: 20 },
+  catalogSelection: { color: palette.primary },
 });
