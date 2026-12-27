@@ -4,6 +4,7 @@ import threading
 
 from .embeddings import Embeddings
 from .index import get_collection, index_record
+from .intent import IntentMatcher
 from .prepare import FoodDictionary, make_embed_text
 
 CANDIDATES = 50
@@ -50,7 +51,7 @@ def ingredient_features(metadata, have, pantry_ids):
     return (matched / total if total else 0.0), missing
 
 
-def rerank(candidates, metadata, have, pantry_ids, max_minutes=None, has_query=True):
+def rerank(candidates, metadata, have, pantry_ids, max_minutes=None, has_query=True, intent_scores=None):
     ranked = []
     for id_, relevance in candidates.items():
         record = metadata[id_]
@@ -60,7 +61,10 @@ def rerank(candidates, metadata, have, pantry_ids, max_minutes=None, has_query=T
         coverage, missing = ingredient_features(record, have, pantry_ids)
         time_score = UNKNOWN_TIME_SCORE if minutes < 0 else 1 / (1 + minutes / 30)
         if has_query:
-            value = 0.60 * relevance + 0.23 * coverage + 0.12 / (1 + missing) + 0.05 * time_score
+            if intent_scores is not None:
+                value = 0.50 * relevance + 0.20 * coverage + 0.10 / (1 + missing) + 0.05 * time_score + 0.15 * intent_scores[id_]
+            else:
+                value = 0.60 * relevance + 0.23 * coverage + 0.12 / (1 + missing) + 0.05 * time_score
         else:
             value = 0.72 * coverage + 0.23 / (1 + missing) + 0.05 * time_score
         if max_minutes is not None:
@@ -79,6 +83,7 @@ class RecipeSearch:
             raise RuntimeError("Install dependencies with python -m pip install -r requirements.txt") from None
         self.foods = FoodDictionary()
         self.pantry_ids = {self.foods.resolve(name) for name in PANTRY}
+        self.intent_matcher = IntentMatcher(self.foods, self.pantry_ids)
         self.kiwi = Kiwi()
         self.bm25_type = BM25Okapi
         self.collection = collection if collection is not None else get_collection()
@@ -96,11 +101,12 @@ class RecipeSearch:
         self.ids = sorted(records["ids"])
         self.metadata = dict(zip(records["ids"], records["metadatas"]))
         docs = dict(zip(records["ids"], records["documents"]))
+        self.profiles = {id_: self.intent_matcher.profile(self.metadata[id_], docs[id_]) for id_ in self.ids}
         self.condiments = {id_ for id_, doc in docs.items() if CONDIMENT_LINE in (doc or "").splitlines()}
         self.tokens = [self.tokenize(docs[id_]) or ["__empty__"] for id_ in self.ids]
         self.bm25 = self.bm25_type(self.tokens) if self.tokens else None
 
-    def search(self, query, have, max_minutes=None, top_k=5, mode="hybrid"):
+    def search(self, query, have, max_minutes=None, top_k=5, mode="hybrid", optimize=True):
         if not isinstance(query, str):
             raise TypeError("query must be a string (empty string for ingredient-only search)")
         if not isinstance(have, (list, tuple, set)) or any(type(id_) is not int for id_ in have):
@@ -113,8 +119,18 @@ class RecipeSearch:
             raise ValueError("Unknown retrieval mode")
         have = set(have)
         query = query.strip()
+        intent = self.intent_matcher.parse(query) if query and optimize else None
+        if intent and intent.max_minutes is not None:
+            max_minutes = intent.max_minutes if max_minutes is None else min(max_minutes, intent.max_minutes)
         with self.lock:
             eligible = [id_ for id_ in self.ids if max_minutes is None or self.metadata[id_]["cooking_time"] <= max_minutes]
+            intent_scores = None
+            restricted = False
+            if intent and intent.active:
+                old_count = len(eligible)
+                eligible = [id_ for id_ in eligible if self.intent_matcher.allows(self.profiles[id_], intent)]
+                restricted = len(eligible) != old_count
+                intent_scores = {id_: self.intent_matcher.score(self.profiles[id_], intent) for id_ in eligible}
             if not eligible:
                 return []
             if not query:
@@ -126,8 +142,11 @@ class RecipeSearch:
             # Unknown times use -1 in the vector store, so the same <= filter retains them.
             if mode != "bm25":
                 kwargs = {"where": {"cooking_time": {"$lte": max_minutes}}} if max_minutes is not None else {}
+                if restricted:
+                    kwargs["ids"] = eligible
                 result = self.collection.query(query_embeddings=self.embeddings.embed([query]), n_results=count, include=["distances"], **kwargs)
-                vector = result["ids"][0]
+                allowed = set(eligible)
+                vector = [id_ for id_ in result["ids"][0] if id_ in allowed]
             if mode != "vector" and self.bm25:
                 terms = self.tokenize(query)
                 if terms:
@@ -141,7 +160,7 @@ class RecipeSearch:
             else:
                 ranked = vector if mode == "vector" else lexical
                 candidates = {id_: (RRF_K + 1) / (RRF_K + rank) for rank, id_ in enumerate(ranked, 1)}
-            return rerank(candidates, self.metadata, have, self.pantry_ids, max_minutes, True)[:top_k]
+            return rerank(candidates, self.metadata, have, self.pantry_ids, max_minutes, True, intent_scores)[:top_k]
 
     def add_recipe(self, recipe):
         if not isinstance(recipe.get("id"), str) or not recipe["id"].startswith("user_") or recipe.get("source") != "user":

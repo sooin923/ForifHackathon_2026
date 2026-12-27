@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <defs>
+    <mask id="page-cutouts" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
+      <rect width="240" height="240" fill="#FFF"/>
+      <g fill="none" stroke="#000" stroke-width="5.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M69 92C76 86 79 98 87 98S98 88 106 92 116 98 124 94 134 88 142 94 153 97 160 92 171 92 174 98"/>
+        <path d="M69 115C76 109 79 121 87 121S98 111 106 115 116 121 124 117 134 111 142 117 153 120 160 115 171 115 174 121"/>
+        <path d="M69 138C76 132 79 144 87 144S98 134 106 138 116 144 124 140 134 134 142 140 153 143 160 138 171 138 174 144"/>
+        <path d="M69 161C76 155 79 167 87 167S98 157 106 161 116 167 124 163 134 157 142 163 153 166 160 161 171 161 174 167"/>
+      </g>
+    </mask>
+  </defs>
+  <path fill="#BDC9AB" d="M50 66L81 32V66H50Z"/>
+  <path fill="#BDC9AB" mask="url(#page-cutouts)" d="M85 27H177C186 27 191 33 191 42V200C191 208 186 213 177 213H64C56 213 50 208 50 200V70H85V27Z"/>
+</svg>

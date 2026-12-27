@@ -163,8 +163,8 @@ class TestRecipeData(unittest.TestCase):
             def get(self, include):
                 return {"ids": list(self.rows), "documents": [r[0] for r in self.rows.values()], "metadatas": [r[1] for r in self.rows.values()]}
 
-            def query(self, query_embeddings, n_results, include, where=None):
-                selected = [id_ for id_, (_, meta) in self.rows.items() if where is None or meta["cooking_time"] <= where["cooking_time"]["$lte"]]
+            def query(self, query_embeddings, n_results, include, where=None, ids=None):
+                selected = [id_ for id_, (_, meta) in self.rows.items() if (ids is None or id_ in ids) and (where is None or meta["cooking_time"] <= where["cooking_time"]["$lte"])]
                 return {"ids": [selected[:n_results]], "distances": [[0.1] * len(selected[:n_results])]}
 
         class FakeEmbedding:

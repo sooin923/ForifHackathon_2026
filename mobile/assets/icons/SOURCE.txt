@@ -1,0 +1,26 @@
+Source: User-provided icon reference image (image(4).webp).
+These files are manually traced SVG approximations of the supplied reference.
+Original ownership and redistribution permissions have not been independently verified.
+Confirm permission before publishing or distributing the app with these assets.
+
+All icons have a transparent background and a 240 x 240 viewBox.
+
+fridge.svg        - My Fridge / refrigerator tab
+from-scratch.svg  - From Scratch / manual recipe creation
+recipes.svg       - Recipes / recipe book
+prep-time.svg     - Prep Time / preparation and cooking duration
+serving-size.svg  - Serving Size / servings
+add-food.svg      - Add Food / ingredient registration
+snacks.svg        - Snacks / dessert and snack recipe category
+
+
+Color variants based on the second user-provided reference (image(5).webp).
+The original traced geometry is reused, with the app's exact sage (#BDC9AB)
+and olive (#738C4C) theme values instead of sampling compressed image colors.
+
+fridge-sage.svg         - light fridge icon
+from-scratch-sage.svg   - light rolling-pin icon
+recipes-sage.svg        - light recipe book icon
+add-food-sage.svg       - sage plus, olive leaves, orange carrot
+prep-time-olive.svg     - olive clock face with sage hands
+serving-size-olive.svg  - olive chef hats with sage bases
