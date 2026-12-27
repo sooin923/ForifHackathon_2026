@@ -1,5 +1,152 @@
-import { ScreenStub } from '@/components/screen-stub';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { Modal, Text, View } from 'react-native';
+import { Action, Field, Heading, Screen, Status, ui } from '@/components/primitives';
+import { RecipeContent, RecipeListEntry } from '@/components/recipe-content';
+import { api, errorMessage, recipeSource, type Recipe, type RecipeDraft, type RecipeSummary } from '@/lib/api';
+
+type Filter = 'all' | 'public' | 'user';
+const emptyDraft: RecipeDraft = { title: '', ingredients: [{ name: '', amount: null, food_id: null }], steps: [{ order_no: 1, description: '' }], schedule_steps: [] };
 
 export default function RecipesScreen() {
-  return <ScreenStub title="레시피북" />;
+  const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(30);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [ragMode, setRagMode] = useState(false);
+  const [ragQuery, setRagQuery] = useState('');
+  const [maxMinutes, setMaxMinutes] = useState('');
+  const [ragResults, setRagResults] = useState<RecipeSummary[] | null>(null);
+  const [ragBusy, setRagBusy] = useState(false);
+  const [ragError, setRagError] = useState('');
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<Recipe | null>(null);
+  const [detailError, setDetailError] = useState('');
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [registering, setRegistering] = useState(false);
+  const [mode, setMode] = useState<'text' | 'url'>('text');
+  const [input, setInput] = useState('');
+  const [draft, setDraft] = useState<RecipeDraft | null>(null);
+  const [invalidated, setInvalidated] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [writeError, setWriteError] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true); setError('');
+    try { setRecipes(await api.recipes()); } catch (e) { setError(errorMessage(e)); }
+    finally { setLoading(false); }
+  }, []);
+  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  const filtered = useMemo(() => recipes.filter(r => (filter === 'all' || (filter === 'user' ? recipeSource(r) === 'user' : recipeSource(r) !== 'user')) && r.title.toLowerCase().includes(query.trim().toLowerCase())), [recipes, filter, query]);
+
+  async function openDetail(id: string) {
+    setDetailId(id); setDetail(null); setDetailError(''); setDetailLoading(true);
+    try { setDetail(await api.recipe(id)); } catch (e) { setDetailError(errorMessage(e)); }
+    finally { setDetailLoading(false); }
+  }
+  async function recommend() {
+    if (ragBusy) return;
+    setRagError(''); setRagResults(null);
+    const n = maxMinutes.trim() ? Number(maxMinutes) : undefined;
+    if (n !== undefined && (!Number.isInteger(n) || n < 1)) { setRagError('조리시간은 양의 정수로 입력해 주세요.'); return; }
+    setRagBusy(true);
+    try { setRagResults(await api.search(ragQuery.trim(), n)); }
+    catch (e) { setRagError(errorMessage(e)); }
+    finally { setRagBusy(false); }
+  }
+  function beginRegister() { setRegistering(true); setDraft(null); setInvalidated(false); setWriteError(''); setInput(''); setMode('text'); }
+  async function analyze() {
+    if (!input.trim() || busy) return;
+    if (mode === 'url' && !/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/|youtu\.be\/)/i.test(input.trim())) { setWriteError('YouTube 영상 URL을 입력해 주세요.'); return; }
+    setBusy(true); setWriteError('');
+    try {
+      const result = await api.analyze(mode, input.trim());
+      if (!result || typeof result.title !== 'string' || !Array.isArray(result.ingredients) || !Array.isArray(result.steps)) throw new Error('분석 응답의 레시피 형식이 올바르지 않습니다.');
+      setDraft({ ...result, schedule_steps: result.schedule_steps ?? [] }); setInvalidated(false);
+    } catch (e) { setWriteError(errorMessage(e)); }
+    finally { setBusy(false); }
+  }
+  function edit(next: RecipeDraft, structural = false) {
+    if (structural && next.schedule_steps.length) { setInvalidated(true); next = { ...next, schedule_steps: [] }; }
+    setDraft(next);
+  }
+  async function save() {
+    if (!draft || busy) return;
+    const payload = { ...draft, title: draft.title.trim(), ingredients: draft.ingredients.map(i => ({ ...i, name: i.name.trim(), amount: i.amount?.trim() || null })).filter(i => i.name), steps: draft.steps.filter(s => s.description.trim()).map((s, i) => ({ ...s, order_no: i + 1, description: s.description.trim() })) };
+    if (!payload.title || !payload.ingredients.length || !payload.steps.length) { setWriteError('메뉴명, 재료, 조리 방법을 하나 이상 입력해 주세요.'); return; }
+    setBusy(true); setWriteError('');
+    try {
+      const saved = await api.saveRecipe(payload);
+      setRegistering(false); setDraft(null); setFilter('user'); setQuery(''); setRagMode(false); setLimit(30);
+      await load(); await openDetail(saved.id);
+    } catch (e) { setWriteError(errorMessage(e)); }
+    finally { setBusy(false); }
+  }
+
+  return <>
+    <Screen title="레시피북">
+      <Action primary label="레시피 등록" onPress={beginRegister} />
+      <View style={ui.wrap}>
+        <Action label="레시피 검색" selected={!ragMode} onPress={() => setRagMode(false)} />
+        <Action label="보유 재료로 추천" selected={ragMode} onPress={() => setRagMode(true)} />
+      </View>
+      {ragMode ? <View style={ui.section}>
+        <Field placeholder="예: 두부로 만들 수 있는 국물 요리" value={ragQuery} onChangeText={v => { setRagQuery(v); setRagResults(null); }} editable={!ragBusy}/>
+        <Field placeholder="최대 조리시간(분, 선택)" keyboardType="number-pad" value={maxMinutes} onChangeText={v => { setMaxMinutes(v); setRagResults(null); }} editable={!ragBusy}/>
+        <Action primary label="추천 받기" disabled={ragBusy} onPress={() => void recommend()}/>
+        <Status loading={ragBusy} error={ragError} retry={() => void recommend()} empty={ragResults?.length === 0 ? '조건에 맞는 레시피가 없습니다.' : undefined}/>
+        {ragResults?.map(r => <RecipeListEntry key={r.id} recipe={r} onPress={() => void openDetail(r.id)} />)}
+      </View> : <>
+        <View style={ui.wrap}>
+          {([['all', '전체'], ['public', '공공 레시피'], ['user', '내 레시피']] as const).map(([id, label]) => <Action key={id} label={label} selected={filter === id} onPress={() => { setFilter(id); setLimit(30); }} />)}
+        </View>
+        <Field placeholder="메뉴명 검색" value={query} onChangeText={v => { setQuery(v); setLimit(30); }} />
+        <Status loading={loading} error={error} retry={() => void load()} empty={!filtered.length ? '레시피가 없습니다.' : undefined} />
+        {!error && filtered.slice(0, limit).map(r => <RecipeListEntry key={r.id} recipe={r} onPress={() => void openDetail(r.id)} />)}
+        {!error && filtered.length > limit ? <Action label="더 보기" onPress={() => setLimit(v => v + 30)} /> : null}
+      </>}
+    </Screen>
+    <Modal visible={!!detailId} animationType="slide" onRequestClose={() => setDetailId(null)}>
+      <Screen safeBottom footer={<Action label="닫기" onPress={() => setDetailId(null)} />}>
+        <Status loading={detailLoading} error={detailError} retry={() => detailId && void openDetail(detailId)} />
+        {detail ? <RecipeContent key={detail.id} recipe={detail} /> : null}
+      </Screen>
+    </Modal>
+    <Modal visible={registering} animationType="slide" onRequestClose={() => { if (!busy) setRegistering(false); }}>
+      <Screen safeBottom title={draft ? '레시피 확인' : '레시피 등록'} footer={<View style={ui.section}>
+        {draft ? <Action primary label={busy ? '저장 중…' : '저장'} disabled={busy} onPress={() => void save()} /> : <Action primary label={busy ? '분석 중…' : 'AI 분석'} disabled={busy || !input.trim()} onPress={() => void analyze()} />}
+        <Action label="닫기" disabled={busy} onPress={() => setRegistering(false)} />
+      </View>}>
+        <Status error={writeError} />
+        {!draft ? <>
+          <View style={ui.wrap}>
+            <Action label="레시피 원문" selected={mode === 'text'} disabled={busy} onPress={() => { setMode('text'); setInput(''); }} />
+            <Action label="YouTube URL" selected={mode === 'url'} disabled={busy} onPress={() => { setMode('url'); setInput(''); }} />
+          </View>
+          <Field multiline={mode === 'text'} placeholder={mode === 'text' ? '레시피 원문을 붙여넣으세요.' : 'YouTube 영상 링크'} value={input} onChangeText={setInput} editable={!busy} autoCapitalize="none" />
+          <Action label="직접 작성" disabled={busy} onPress={() => { setDraft({ ...emptyDraft, ingredients: emptyDraft.ingredients.map(i => ({ ...i })), steps: emptyDraft.steps.map(s => ({ ...s })) }); setWriteError(''); }} />
+        </> : <>
+          <Heading>메뉴명</Heading>
+          <Field value={draft.title} onChangeText={title => edit({ ...draft, title })} editable={!busy}/>
+          <Heading>재료</Heading>
+          {draft.ingredients.map((ingredient, index) => <View key={index} style={ui.row}>
+            <Field style={{ flex: 1 }} placeholder="재료명" value={ingredient.name} editable={!busy} onChangeText={name => edit({ ...draft, ingredients: draft.ingredients.map((i, j) => j === index ? { ...i, name, food_id: null } : i) }, true)} />
+            <Field style={{ flex: 1 }} placeholder="분량" value={ingredient.amount ?? ''} editable={!busy} onChangeText={amount => edit({ ...draft, ingredients: draft.ingredients.map((i, j) => j === index ? { ...i, amount } : i) }, true)} />
+            <Action label="삭제" disabled={busy} onPress={() => edit({ ...draft, ingredients: draft.ingredients.filter((_, j) => j !== index) }, true)} />
+          </View>)}
+          <Action label="재료 추가" disabled={busy} onPress={() => edit({ ...draft, ingredients: [...draft.ingredients, { name: '', amount: null, food_id: null }] }, true)} />
+          <Heading>조리 방법</Heading>
+          {draft.steps.map((step, index) => <View key={index} style={ui.row}>
+            <Text style={ui.text}>{index + 1}.</Text><Field multiline style={{ flex: 1, minHeight: 70 }} value={step.description} placeholder="조리 방법" editable={!busy} onChangeText={description => edit({ ...draft, steps: draft.steps.map((s, j) => j === index ? { ...s, description } : s) }, true)} />
+            <Action label="삭제" disabled={busy} onPress={() => edit({ ...draft, steps: draft.steps.filter((_, j) => j !== index) }, true)} />
+          </View>)}
+          <Action label="단계 추가" disabled={busy} onPress={() => edit({ ...draft, steps: [...draft.steps, { order_no: draft.steps.length + 1, description: '' }] }, true)} />
+          {invalidated ? <Text style={ui.muted}>재료 또는 조리 방법을 수정하여 기존 순서표용 단계는 제외됩니다. 수정된 내용은 일반 레시피로 저장됩니다.</Text> : null}
+          {draft.schedule_steps.length ? <Text style={ui.muted}>조리 순서 계산용 단계 {draft.schedule_steps.length}개가 포함되어 있습니다.</Text> : <Text style={ui.muted}>조리 순서표용 단계가 없어 일반 레시피로 저장됩니다.</Text>}
+        </>}
+      </Screen>
+    </Modal>
+  </>;
 }

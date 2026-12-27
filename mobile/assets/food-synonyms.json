@@ -1,0 +1,754 @@
+[
+  {
+    "synonym": "달걀",
+    "food_id": 199
+  },
+  {
+    "synonym": "닭알",
+    "food_id": 199
+  },
+  {
+    "synonym": "소고기",
+    "food_id": 167
+  },
+  {
+    "synonym": "대파 흰 부분",
+    "food_id": 59
+  },
+  {
+    "synonym": "대파 흰부분",
+    "food_id": 59
+  },
+  {
+    "synonym": "돼지삼겹살",
+    "food_id": 178
+  },
+  {
+    "synonym": "삼겹살",
+    "food_id": 178
+  },
+  {
+    "synonym": "목살",
+    "food_id": 179
+  },
+  {
+    "synonym": "돼지목살",
+    "food_id": 179
+  },
+  {
+    "synonym": "돼지앞다리살",
+    "food_id": 182
+  },
+  {
+    "synonym": "돼지뒷다리살",
+    "food_id": 183
+  },
+  {
+    "synonym": "소갈비",
+    "food_id": 174
+  },
+  {
+    "synonym": "소양지",
+    "food_id": 171
+  },
+  {
+    "synonym": "양지머리",
+    "food_id": 171
+  },
+  {
+    "synonym": "청양초",
+    "food_id": 98
+  },
+  {
+    "synonym": "숙주나물",
+    "food_id": 108
+  },
+  {
+    "synonym": "배추잎",
+    "food_id": 80
+  },
+  {
+    "synonym": "셀러리",
+    "food_id": 105
+  },
+  {
+    "synonym": "양송이",
+    "food_id": 132
+  },
+  {
+    "synonym": "느타리",
+    "food_id": 129
+  },
+  {
+    "synonym": "팽이",
+    "food_id": 131
+  },
+  {
+    "synonym": "새송이",
+    "food_id": 130
+  },
+  {
+    "synonym": "표고",
+    "food_id": 128
+  },
+  {
+    "synonym": "스파게티 면",
+    "food_id": 49
+  },
+  {
+    "synonym": "파스타 면",
+    "food_id": 50
+  },
+  {
+    "synonym": "우동 면",
+    "food_id": 43
+  },
+  {
+    "synonym": "쌀국수 면",
+    "food_id": 46
+  },
+  {
+    "synonym": "통마늘",
+    "food_id": 64
+  },
+  {
+    "synonym": "깐마늘",
+    "food_id": 64
+  },
+  {
+    "synonym": "마늘 다진 것",
+    "food_id": 65
+  },
+  {
+    "synonym": "올리브오일",
+    "food_id": 314
+  },
+  {
+    "synonym": "카놀라오일",
+    "food_id": 315
+  },
+  {
+    "synonym": "모짜렐라치즈",
+    "food_id": 273
+  },
+  {
+    "synonym": "모짜렐라 치즈",
+    "food_id": 273
+  },
+  {
+    "synonym": "모차렐라 치즈",
+    "food_id": 273
+  },
+  {
+    "synonym": "체다치즈",
+    "food_id": 274
+  },
+  {
+    "synonym": "체다 치즈",
+    "food_id": 274
+  },
+  {
+    "synonym": "파마산치즈",
+    "food_id": 275
+  },
+  {
+    "synonym": "요거트",
+    "food_id": 270
+  },
+  {
+    "synonym": "플레인요거트",
+    "food_id": 269
+  },
+  {
+    "synonym": "그릭요구르트",
+    "food_id": 271
+  },
+  {
+    "synonym": "쭈꾸미",
+    "food_id": 244
+  },
+  {
+    "synonym": "마른 새우",
+    "food_id": 246
+  },
+  {
+    "synonym": "건 다시마",
+    "food_id": 233
+  },
+  {
+    "synonym": "참치통조림",
+    "food_id": 218
+  },
+  {
+    "synonym": "캔참치",
+    "food_id": 218
+  },
+  {
+    "synonym": "토마토 케찹",
+    "food_id": 331
+  },
+  {
+    "synonym": "케찹",
+    "food_id": 331
+  },
+  {
+    "synonym": "소금(천일염)",
+    "food_id": 286
+  },
+  {
+    "synonym": "쇠고기 다짐육",
+    "food_id": 175
+  },
+  {
+    "synonym": "소고기 다짐육",
+    "food_id": 175
+  },
+  {
+    "synonym": "돼지고기 다짐육",
+    "food_id": 185
+  },
+  {
+    "synonym": "후춧가루",
+    "food_id": 287
+  },
+  {
+    "synonym": "후추가루",
+    "food_id": 287
+  },
+  {
+    "synonym": "흰후추",
+    "food_id": 289
+  },
+  {
+    "synonym": "흰후춧가루",
+    "food_id": 289
+  },
+  {
+    "synonym": "청고추",
+    "food_id": 97
+  },
+  {
+    "synonym": "다진청고추",
+    "food_id": 97
+  },
+  {
+    "synonym": "청고추다진것",
+    "food_id": 97
+  },
+  {
+    "synonym": "녹말가루",
+    "food_id": 29
+  },
+  {
+    "synonym": "녹말",
+    "food_id": 29
+  },
+  {
+    "synonym": "전분가루",
+    "food_id": 29
+  },
+  {
+    "synonym": "감자녹말가루",
+    "food_id": 30
+  },
+  {
+    "synonym": "감자녹말",
+    "food_id": 30
+  },
+  {
+    "synonym": "흑임자",
+    "food_id": 401
+  },
+  {
+    "synonym": "검정깨",
+    "food_id": 401
+  },
+  {
+    "synonym": "튀김기름",
+    "food_id": 313
+  },
+  {
+    "synonym": "다진양파",
+    "food_id": 62
+  },
+  {
+    "synonym": "양파다진것",
+    "food_id": 62
+  },
+  {
+    "synonym": "깐양파",
+    "food_id": 62
+  },
+  {
+    "synonym": "브로컬리",
+    "food_id": 102
+  },
+  {
+    "synonym": "브로코리",
+    "food_id": 102
+  },
+  {
+    "synonym": "붉은 고추",
+    "food_id": 99
+  },
+  {
+    "synonym": "다진홍고추",
+    "food_id": 99
+  },
+  {
+    "synonym": "송송 썬 붉은 고추",
+    "food_id": 99
+  },
+  {
+    "synonym": "들깻가루",
+    "food_id": 321
+  },
+  {
+    "synonym": "계피가루",
+    "food_id": 363
+  },
+  {
+    "synonym": "양념 다진 마늘",
+    "food_id": 65
+  },
+  {
+    "synonym": "다진대파",
+    "food_id": 59
+  },
+  {
+    "synonym": "파다진것",
+    "food_id": 561
+  },
+  {
+    "synonym": "다진 생강",
+    "food_id": 66
+  },
+  {
+    "synonym": "생강다진것",
+    "food_id": 66
+  },
+  {
+    "synonym": "당근다진것",
+    "food_id": 85
+  },
+  {
+    "synonym": "다진 당근",
+    "food_id": 85
+  },
+  {
+    "synonym": "달걀흰자",
+    "food_id": 417
+  },
+  {
+    "synonym": "달걀노른자",
+    "food_id": 418
+  },
+  {
+    "synonym": "달걀물",
+    "food_id": 472
+  },
+  {
+    "synonym": "어린잎",
+    "food_id": 406
+  },
+  {
+    "synonym": "새싹",
+    "food_id": 435
+  },
+  {
+    "synonym": "크렌베리",
+    "food_id": 411
+  },
+  {
+    "synonym": "크랜밸리",
+    "food_id": 411
+  },
+  {
+    "synonym": "캐슈넛",
+    "food_id": 326
+  },
+  {
+    "synonym": "국멸치",
+    "food_id": 231
+  },
+  {
+    "synonym": "육수 멸치",
+    "food_id": 231
+  },
+  {
+    "synonym": "육수 다시마",
+    "food_id": 233
+  },
+  {
+    "synonym": "육수 무",
+    "food_id": 83
+  },
+  {
+    "synonym": "스파게티",
+    "food_id": 49
+  },
+  {
+    "synonym": "노란 파프리카",
+    "food_id": 438
+  },
+  {
+    "synonym": "황파프리카",
+    "food_id": 438
+  },
+  {
+    "synonym": "홍파프리카",
+    "food_id": 439
+  },
+  {
+    "synonym": "적파프리카",
+    "food_id": 439
+  },
+  {
+    "synonym": "빨간 파프리카",
+    "food_id": 439
+  },
+  {
+    "synonym": "청파프리카",
+    "food_id": 441
+  },
+  {
+    "synonym": "토마토케첩",
+    "food_id": 331
+  },
+  {
+    "synonym": "돼지등심",
+    "food_id": 181
+  },
+  {
+    "synonym": "돼지고기다진것",
+    "food_id": 185
+  },
+  {
+    "synonym": "다진 쇠고기",
+    "food_id": 175
+  },
+  {
+    "synonym": "쇠고기다진것",
+    "food_id": 175
+  },
+  {
+    "synonym": "쇠고기등심",
+    "food_id": 169
+  },
+  {
+    "synonym": "쇠고기 안심",
+    "food_id": 168
+  },
+  {
+    "synonym": "쇠고기 양지",
+    "food_id": 171
+  },
+  {
+    "synonym": "적채",
+    "food_id": 82
+  },
+  {
+    "synonym": "대두유",
+    "food_id": 471
+  },
+  {
+    "synonym": "마늘오일",
+    "food_id": 414
+  },
+  {
+    "synonym": "표고버섯마른것",
+    "food_id": 137
+  },
+  {
+    "synonym": "마른 표고버섯",
+    "food_id": 137
+  },
+  {
+    "synonym": "마른미역",
+    "food_id": 480
+  },
+  {
+    "synonym": "건조 자른미역",
+    "food_id": 480
+  },
+  {
+    "synonym": "불린 쌀",
+    "food_id": 1
+  },
+  {
+    "synonym": "배춧잎",
+    "food_id": 80
+  },
+  {
+    "synonym": "레디쉬",
+    "food_id": 482
+  },
+  {
+    "synonym": "레디시",
+    "food_id": 482
+  },
+  {
+    "synonym": "포도주",
+    "food_id": 490
+  },
+  {
+    "synonym": "적포도주",
+    "food_id": 344
+  },
+  {
+    "synonym": "가쓰오부시",
+    "food_id": 436
+  },
+  {
+    "synonym": "가츠오부시",
+    "food_id": 436
+  },
+  {
+    "synonym": "컬리플라워",
+    "food_id": 103
+  },
+  {
+    "synonym": "백일송이",
+    "food_id": 517
+  },
+  {
+    "synonym": "바질잎",
+    "food_id": 358
+  },
+  {
+    "synonym": "바질다진것",
+    "food_id": 358
+  },
+  {
+    "synonym": "파슬리다진것",
+    "food_id": 361
+  },
+  {
+    "synonym": "쌀밥",
+    "food_id": 20
+  },
+  {
+    "synonym": "실곤",
+    "food_id": 463
+  },
+  {
+    "synonym": "통삼겹",
+    "food_id": 178
+  },
+  {
+    "synonym": "계란지단",
+    "food_id": 541
+  },
+  {
+    "synonym": "연어(훈제연어)",
+    "food_id": 544
+  },
+  {
+    "synonym": "닭고기(가슴살)",
+    "food_id": 187
+  },
+  {
+    "synonym": "다진 청양고추",
+    "food_id": 98
+  },
+  {
+    "synonym": "돼지등갈비",
+    "food_id": 554
+  },
+  {
+    "synonym": "연어통조림",
+    "food_id": 553
+  },
+  {
+    "synonym": "토마토 홀",
+    "food_id": 484
+  },
+  {
+    "synonym": "황태(채)",
+    "food_id": 223
+  },
+  {
+    "synonym": "물녹말",
+    "food_id": 420
+  },
+  {
+    "synonym": "으깬 두부",
+    "food_id": 201
+  },
+  {
+    "synonym": "간편 어간장",
+    "food_id": 466
+  },
+  {
+    "synonym": "래디쉬",
+    "food_id": 482
+  },
+  {
+    "synonym": "새우(대하)",
+    "food_id": 569
+  },
+  {
+    "synonym": "간 양파",
+    "food_id": 62
+  },
+  {
+    "synonym": "돼지고기(삼겹살)",
+    "food_id": 178
+  },
+  {
+    "synonym": "부순 참깨",
+    "food_id": 317
+  },
+  {
+    "synonym": "삶은 달걀",
+    "food_id": 571
+  },
+  {
+    "synonym": "알마늘",
+    "food_id": 64
+  },
+  {
+    "synonym": "곤드레나물",
+    "food_id": 126
+  },
+  {
+    "synonym": "우리밀가루",
+    "food_id": 23
+  },
+  {
+    "synonym": "다진 실파",
+    "food_id": 61
+  },
+  {
+    "synonym": "로즈메리",
+    "food_id": 359
+  },
+  {
+    "synonym": "오레가노마른것",
+    "food_id": 582
+  },
+  {
+    "synonym": "홍고추다진것",
+    "food_id": 99
+  },
+  {
+    "synonym": "박력 밀가루",
+    "food_id": 24
+  },
+  {
+    "synonym": "청피망다진것",
+    "food_id": 396
+  },
+  {
+    "synonym": "레드어니언",
+    "food_id": 63
+  },
+  {
+    "synonym": "소고기(불고기용)",
+    "food_id": 176
+  },
+  {
+    "synonym": "렌틸콩(레드)",
+    "food_id": 589
+  },
+  {
+    "synonym": "우민찌",
+    "food_id": 175
+  },
+  {
+    "synonym": "마른 고추",
+    "food_id": 500
+  },
+  {
+    "synonym": "불린 당면",
+    "food_id": 45
+  },
+  {
+    "synonym": "닭",
+    "food_id": 186
+  },
+  {
+    "synonym": "돼지고기(안심)",
+    "food_id": 180
+  },
+  {
+    "synonym": "시금치(포항초)",
+    "food_id": 603
+  },
+  {
+    "synonym": "불린 라이스페이퍼",
+    "food_id": 428
+  },
+  {
+    "synonym": "오리고기(훈제오리 가슴살)",
+    "food_id": 594
+  },
+  {
+    "synonym": "다시마(5×5cm)",
+    "food_id": 233
+  },
+  {
+    "synonym": "돼기고기",
+    "food_id": 177
+  },
+  {
+    "synonym": "고추가루",
+    "food_id": 310
+  },
+  {
+    "synonym": "말린표고버섯",
+    "food_id": 137
+  },
+  {
+    "synonym": "쌀국수",
+    "food_id": 46
+  },
+  {
+    "synonym": "냉면",
+    "food_id": 619
+  },
+  {
+    "synonym": "[절임용 소금물] 소금",
+    "food_id": 283
+  },
+  {
+    "synonym": "돼지갈비",
+    "food_id": 184
+  },
+  {
+    "synonym": "슬라이스치즈",
+    "food_id": 587
+  },
+  {
+    "synonym": "칼국수",
+    "food_id": 48
+  },
+  {
+    "synonym": "가쓰오브시",
+    "food_id": 436
+  },
+  {
+    "synonym": "깐밤",
+    "food_id": 408
+  },
+  {
+    "synonym": "멸칫국물",
+    "food_id": 347
+  },
+  {
+    "synonym": "불린미역",
+    "food_id": 234
+  },
+  {
+    "synonym": "저민마늘",
+    "food_id": 64
+  },
+  {
+    "synonym": "[절임간장] 진간장",
+    "food_id": 302
+  },
+  {
+    "synonym": "녹말물",
+    "food_id": 420
+  }
+]
