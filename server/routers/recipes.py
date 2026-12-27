@@ -102,7 +102,7 @@ def list_recipes(q: Optional[str] = None, db: Session = Depends(get_db)):
         query = query.filter(Recipe.title.contains(q))
     ready = scheduled_ids(db)
     return [{"id": r.id, "title": r.title, "image_url": r.image_url,
-             "cooking_time": r.cooking_time,
+             "cooking_time": r.cooking_time, "category": r.category,
              "has_schedule": r.id in ready} for r in query.order_by(Recipe.created_at.desc())]
 
 

@@ -11,7 +11,7 @@ export type ScheduleStep = {
 };
 export type RecipeSummary = {
   id: string; title: string; image_url?: string | null; cooking_time?: number | null;
-  has_schedule?: boolean; source?: string; score?: number; ingredients?: RecipeIngredient[];
+  has_schedule?: boolean; source?: string; category?: string | null; score?: number; ingredients?: RecipeIngredient[];
 };
 export type RecipeDraft = {
   title: string; source?: string; category?: string | null; servings?: number | null;
