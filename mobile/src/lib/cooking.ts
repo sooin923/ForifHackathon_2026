@@ -9,6 +9,13 @@ export type ActiveSteps = Record<string, number>; // actual start timestamp in m
 
 export function prepTotal(prep: PrepItem[]) { return prep.reduce((sum, item) => sum + item.minutes, 0); }
 
+// 계획에서 이 단계보다 먼저 끝나기로 한 단계들
+const plannedBefore = (items: ScheduleItem[], s: ScheduleItem) => items.filter(other => other.end <= s.start);
+
+// 계획이 일부러 비워 둔 시간(분). 두 요리를 비슷하게 끝내려고 늦게 시작하는 단계에 생긴다.
+export const plannedGap = (items: ScheduleItem[], s: ScheduleItem) => s.start - Math.max(0, ...plannedBefore(items, s).map(other => other.end));
+
+// 계획된 시각이 되지 않아도, 그 전에 끝나기로 한 단계를 모두 완료하면 다음 단계로 넘어간다.
 // Keep the server's planned order and allocated resources. Completion always needs user confirmation.
 export function readySteps(items: ScheduleItem[], recipes: Recipe[], active: ActiveSteps, done: string[], elapsed: number): ScheduleItem[] {
   const complete = new Set(done);
@@ -21,7 +28,8 @@ export function readySteps(items: ScheduleItem[], recipes: Recipe[], active: Act
     const deps = meta?.depends_on ?? [];
     if (!deps.every(d => complete.has(`${s.recipe_id}:${d}`))) return false;
     const continuous = meta?.continuous_from;
-    if (s.start * 60 > elapsed && (continuous == null || !complete.has(`${s.recipe_id}:${continuous}`))) return false;
+    const early = s.start * 60 > elapsed && !plannedBefore(items, s).every(other => complete.has(stepKey(other)));
+    if (early && (continuous == null || !complete.has(`${s.recipe_id}:${continuous}`))) return false;
     const sameResource = (other: ScheduleItem) => (
       (s.burner != null && s.burner === other.burner) ||
       (s.needs_hands && other.needs_hands) ||

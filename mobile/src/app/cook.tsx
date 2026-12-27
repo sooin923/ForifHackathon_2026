@@ -6,15 +6,18 @@ import { RecipeImage } from '@/components/recipe-content';
 import { IngredientIcon } from '@/components/ingredient-icon';
 import { CookingSession } from '@/components/cooking-session';
 import { BrandIcon } from '@/components/brand-icon';
-import { api, errorMessage, type Recipe, type RecipeSummary, type Schedule } from '@/lib/api';
+import { prepTotal } from '@/lib/cooking';
+import { api, errorMessage, type PrepMode, type Recipe, type RecipeSummary, type Schedule } from '@/lib/api';
 
-type Session = { plan: Schedule; recipes: Recipe[]; burners: number };
+type Session = { plan: Schedule; recipes: Recipe[]; burners: number; prepMode: PrepMode };
+const PREP_MODES = [['before', '손질 먼저'], ['during', '조리 중간중간']] as const;
 const burnerLabel = (n: number) => n === 3 ? '3개 이상' : `${n}개`;
 
 export default function CookScreen() {
   const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [burners, setBurners] = useState(2);
+  const [prepMode, setPrepMode] = useState<PrepMode>('before');
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(24);
   const [loading, setLoading] = useState(true);
@@ -26,7 +29,7 @@ export default function CookScreen() {
   const [busy, setBusy] = useState(false);
   const [scheduleError, setScheduleError] = useState('');
   const [session, setSession] = useState<Session | null>(null);
-  const [comparison, setComparison] = useState<{ burners: number; minutes?: number; error?: string }[]>([]);
+  const [comparison, setComparison] = useState<{ burners: number; minutes?: number; prep?: number; error?: string }[]>([]);
   const [comparing, setComparing] = useState(false);
 
   const load = useCallback(async () => {
@@ -55,8 +58,8 @@ export default function CookScreen() {
     if (!selected.length || locked || detailLoading || detailError) return;
     setBusy(true); setScheduleError('');
     try {
-      const [fresh, plan] = await Promise.all([Promise.all(selected.map(id => api.recipe(id))), api.schedule(selected, burners)]);
-      setSession({ plan, recipes: fresh, burners });
+      const [fresh, plan] = await Promise.all([Promise.all(selected.map(id => api.recipe(id))), api.schedule(selected, burners, prepMode)]);
+      setSession({ plan, recipes: fresh, burners, prepMode });
     } catch (e) { setScheduleError(errorMessage(e)); }
     finally { setBusy(false); }
   }
@@ -65,7 +68,7 @@ export default function CookScreen() {
     setComparing(true); setComparison([]); setScheduleError('');
     try {
       for (const n of [1, 2, 3]) {
-        try { const result = await api.schedule(selected, n); setComparison(p => [...p, { burners: n, minutes: result.total_minutes }]); }
+        try { const result = await api.schedule(selected, n, prepMode); setComparison(p => [...p, { burners: n, minutes: result.total_minutes, prep: prepTotal(result.prep) }]); }
         catch (e) { setComparison(p => [...p, { burners: n, error: errorMessage(e) }]); }
       }
     } finally { setComparing(false); }
@@ -76,6 +79,9 @@ export default function CookScreen() {
       <View style={ui.panel}>
         <Heading>화구 수</Heading>
         <View style={ui.row}>{[1, 2, 3].map(n => <Action inverse style={{ flex: 1, backgroundColor: burners === n ? palette.sage : palette.white }} key={n} label={burnerLabel(n)} selected={burners === n} disabled={locked} onPress={() => { setBurners(n); setScheduleError(''); }} />)}</View>
+        <Heading>손질 방식</Heading>
+        <View style={ui.row}>{PREP_MODES.map(([mode, label]) => <Action inverse style={{ flex: 1, backgroundColor: prepMode === mode ? palette.sage : palette.white }} key={mode} label={label} selected={prepMode === mode} disabled={locked} onPress={() => { setPrepMode(mode); setScheduleError(''); setComparison([]); }} />)}</View>
+        <Text style={ui.muted}>{prepMode === 'before' ? '손질을 모두 끝낸 뒤 불을 켭니다.' : '조리하다 손이 비는 시간에 손질합니다. 조리 시작을 누르면 바로 시간을 잽니다.'}</Text>
       </View>
       <View style={ui.section}>
         <Heading>선택한 메뉴</Heading>
@@ -96,7 +102,7 @@ export default function CookScreen() {
           </View>) : <Text style={ui.muted}>재료 정보가 없습니다.</Text>}
         </View>)}
         <Action icon={<BrandIcon name="time" size={24} />} label={comparing ? '시간 비교 중…' : '화구별 예상 조리 시간 비교'} disabled={locked || detailLoading} onPress={() => void compare()} />
-        {comparison.map(c => <View key={c.burners} style={ui.line}><Text style={ui.text}>화구 {burnerLabel(c.burners)}: {c.minutes != null ? `약 ${c.minutes}분 (손질 제외)` : '계산 불가'}</Text>{c.error ? <Text style={ui.muted}>{c.error}</Text> : null}</View>)}
+        {comparison.map(c => <View key={c.burners} style={ui.line}><Text style={ui.text}>화구 {burnerLabel(c.burners)}: {c.minutes != null ? `약 ${c.minutes}분 (${prepMode === 'during' ? '손질 포함' : `손질 ${c.prep}분 별도`})` : '계산 불가'}</Text>{c.error ? <Text style={ui.muted}>{c.error}</Text> : null}</View>)}
       </View> : null}
       <Status error={scheduleError} />
       <View style={ui.section}>

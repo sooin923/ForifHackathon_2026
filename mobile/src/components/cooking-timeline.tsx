@@ -3,9 +3,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } fr
 import { Action, palette, ui } from './primitives';
 import { Fonts } from '@/constants/theme';
 import { packLanes, recipeName, stepKey, stepMeta } from '@/lib/cooking';
-import type { Recipe, Schedule, ScheduleItem } from '@/lib/api';
+import type { PrepMode, Recipe, Schedule, ScheduleItem } from '@/lib/api';
 
-export function CookingTimeline({ plan, recipes, burners, elapsed, done }: { plan: Schedule; recipes: Recipe[]; burners: number; elapsed: number; done: string[] }) {
+export function CookingTimeline({ plan, recipes, burners, prepMode, elapsed, done }: { plan: Schedule; recipes: Recipe[]; burners: number; prepMode: PrepMode; elapsed: number; done: string[] }) {
   const { width } = useWindowDimensions();
   const [focused, setFocused] = useState<ScheduleItem | null>(null);
   const pxPerMinute = 24;
@@ -23,7 +23,7 @@ export function CookingTimeline({ plan, recipes, burners, elapsed, done }: { pla
       <View style={{ width: 16, height: 16, borderRadius: 5, backgroundColor: index === 0 ? palette.timelineFirst : palette.timelineSecond }} />
       <Text style={ui.text}>{r.title}</Text>
     </View>)}</View>
-    <Text style={ui.muted}>본 조리 예상 {plan.total_minutes}분</Text>
+    <Text style={ui.muted}>{prepMode === 'during' ? '손질 포함' : '본 조리'} 예상 {plan.total_minutes}분</Text>
     <Text style={ui.muted}>계획 기준 시간표 · 단계를 누르면 상세 정보를 확인할 수 있습니다.</Text>
     <ScrollView horizontal showsHorizontalScrollIndicator>
       <View style={{ width: totalWidth }}>

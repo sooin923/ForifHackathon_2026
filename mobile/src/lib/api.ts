@@ -27,6 +27,7 @@ export type Analysis = {
 };
 export type PrepItem = { recipe_id: string; step_no: number; description: string; minutes: number; needs_hands: boolean };
 export type ScheduleItem = { recipe_id: string; step_no: number; description: string; start: number; end: number; burner: number | null; needs_hands: boolean };
+export type PrepMode = 'before' | 'during'; // 손질을 먼저 끝낼지, 조리 중에 끼울지
 export type Schedule = { total_minutes: number; prep: PrepItem[]; items: ScheduleItem[] };
 
 export class ApiError extends Error {
@@ -79,7 +80,7 @@ export const api = {
   saveDraft: (id: number, draft: RecipeDraft) => request<void>(`/analyses/${id}/draft`, 'PUT', draft),
   deleteAnalysis: (id: number) => request<void>(`/analyses/${id}`, 'DELETE'),
   saveRecipe: (recipe: RecipeDraft, analysisId: number | null) => request<Recipe>('/recipes', 'POST', { ...recipe, source: 'user', analysis_id: analysisId }),
-  schedule: (ids: string[], burners: number) => request<Schedule>('/schedules', 'POST', { recipe_ids: ids, burners }, 120000),
+  schedule: (ids: string[], burners: number, prepMode: PrepMode) => request<Schedule>('/schedules', 'POST', { recipe_ids: ids, burners, prep_mode: prepMode }, 120000),
 };
 
 export const errorMessage = (error: unknown) => error instanceof Error ? error.message : '요청 중 오류가 발생했습니다.';

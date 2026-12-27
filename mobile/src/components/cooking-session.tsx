@@ -3,17 +3,17 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Action, Heading, palette, Screen, ui } from './primitives';
 import { Fonts } from '@/constants/theme';
 import { CookingTimeline } from './cooking-timeline';
-import { duration, prepTotal, readySteps, recipeName, stepKey, stepMeta, timeLabel, type ActiveSteps } from '@/lib/cooking';
-import type { Recipe, Schedule, ScheduleItem } from '@/lib/api';
+import { duration, plannedGap, prepTotal, readySteps, recipeName, stepKey, stepMeta, timeLabel, type ActiveSteps } from '@/lib/cooking';
+import type { PrepMode, Recipe, Schedule, ScheduleItem } from '@/lib/api';
 
-export function CookingSession({ plan, recipes, burners, onClose }: { plan: Schedule; recipes: Recipe[]; burners: number; onClose: () => void }) {
-  const [phase, setPhase] = useState<'prep' | 'cooking' | 'done'>('prep');
+export function CookingSession({ plan, recipes, burners, prepMode, onClose }: { plan: Schedule; recipes: Recipe[]; burners: number; prepMode: PrepMode; onClose: () => void }) {
+  const [phase, setPhase] = useState<'prep' | 'cooking' | 'done'>(prepMode === 'during' ? 'cooking' : 'prep');
   const [timeline, setTimeline] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [prepDone, setPrepDone] = useState<string[]>([]);
   const [active, setActive] = useState<ActiveSteps>({});
   const [done, setDone] = useState<string[]>([]);
-  const [started, setStarted] = useState<number | null>(null);
+  const [started, setStarted] = useState<number | null>(() => prepMode === 'during' ? Date.now() : null);
   const [now, setNow] = useState(Date.now());
   const elapsed = started == null ? 0 : Math.max(0, Math.floor((now - started) / 1000));
 
@@ -58,6 +58,7 @@ export function CookingSession({ plan, recipes, burners, onClose }: { plan: Sche
     const isRunning = active[stepKey(s)] !== undefined;
     const left = countdown(s);
     const meta = stepMeta(recipes, s);
+    const gap = !isRunning && s.start * 60 > elapsed ? plannedGap(plan.items, s) : 0;
     const taskMuted = [ui.muted, large && { color: palette.surface }];
     return <View key={stepKey(s)} style={[styles.task, large && styles.currentTask]}>
       <View style={ui.row}>
@@ -70,13 +71,14 @@ export function CookingSession({ plan, recipes, burners, onClose }: { plan: Sche
       {isRunning && !large ? <View style={styles.track}><View style={[styles.progress, { width: `${Math.min(100, Math.max(0, 100 * (1 - left / (duration(s) * 60))))}%` }]} /></View> : null}
       {isRunning && left === 0 ? <Text style={taskMuted}>예상 시간 경과 · 실제 완료 상태를 확인해 주세요.</Text> : null}
       {!isRunning && meta?.continuous_from != null ? <Text style={taskMuted}>앞 단계와 같은 화구에서 바로 이어서 진행</Text> : null}
+      {gap > 0 ? <Text style={taskMuted}>계획에서는 앞 단계가 끝나고 {gap}분 뒤에 시작해요. 지금 시작하면 먼저 완성돼 식을 수 있어요.</Text> : null}
       <Action inverse label={isRunning ? '다 했어요' : '시작'} onPress={() => isRunning ? finish(s) : begin(s)} />
     </View>;
   }
 
   return <Modal visible animationType="slide" onRequestClose={requestClose}>
     {timeline ? <Screen safeBottom greenHeader title="전체 순서" footer={<Action label="돌아가기" onPress={() => setTimeline(false)} />}>
-      <CookingTimeline plan={plan} recipes={recipes} burners={burners} elapsed={started == null ? -1 : elapsed} done={done} />
+      <CookingTimeline plan={plan} recipes={recipes} burners={burners} prepMode={prepMode} elapsed={started == null ? -1 : elapsed} done={done} />
     </Screen> : phase === 'prep' ? <Screen safeBottom greenHeader title="먼저 손질하기" subtitle={`약 ${prepTotal(plan.prep)}분, 불 켜기 전에 끝내요`} footer={<>
       <Action primary label="손질 끝, 조리 시작" disabled={!allPrepDone} onPress={startCooking} />
       <Action quiet compact label="돌아가기" onPress={onClose} />
@@ -103,7 +105,7 @@ export function CookingSession({ plan, recipes, burners, onClose }: { plan: Sche
       <Action label="전체 순서 보기" onPress={() => setTimeline(true)} />
     </Screen> : phase === 'done' ? <Screen safeBottom greenHeader title="조리 완료" footer={<Action primary label="요리하기로 돌아가기" onPress={onClose} />}>
       <Text style={ui.text}>{recipes.map(r => r.title).join(', ')}의 모든 단계를 완료했습니다.</Text>
-      <Text style={ui.muted}>실제 본 조리 시간 {timeLabel(elapsed)}</Text>
+      <Text style={ui.muted}>실제 {prepMode === 'during' ? '손질과 조리' : '본 조리'} 시간 {timeLabel(elapsed)}</Text>
       <Action label="전체 순서 보기" onPress={() => setTimeline(true)} />
     </Screen> : <Screen safeBottom greenHeader title="조리 중" subtitle={`${timeLabel(elapsed)} 지남 · 계획 기준 ${timeLabel(remaining)} 남음`} footer={<>
       <Action label="전체 순서 보기" onPress={() => setTimeline(true)} />
@@ -113,7 +115,7 @@ export function CookingSession({ plan, recipes, burners, onClose }: { plan: Sche
       </View>}
     </>}>
       <Heading>지금 할 일</Heading>
-      {current ? task(current, true) : <Text style={ui.muted}>{running.length ? '진행 중인 작업을 확인해 주세요.' : '다음 작업 시작 시간까지 기다려 주세요.'}</Text>}
+      {current ? task(current, true) : <Text style={ui.muted}>{running.length ? '진행 중인 단계에서 ‘다 했어요’를 누르면 다음으로 넘어갑니다.' : '남은 작업이 없습니다.'}</Text>}
       {passive.filter(s => s.burner != null).length ? <View style={ui.section}>
         <Heading>불 위에서 되는 중</Heading>
         {passive.filter(s => s.burner != null).map(s => task(s))}
@@ -122,7 +124,7 @@ export function CookingSession({ plan, recipes, burners, onClose }: { plan: Sche
       {passive.filter(s => s.burner == null).length ? <View style={ui.section}><Heading>기다리는 중</Heading>{passive.filter(s => s.burner == null).map(s => task(s))}</View> : null}
       <View style={ui.section}>
         <Heading>다음</Heading>
-        {next.length ? next.map(s => <View key={stepKey(s)} style={[ui.line, ui.row]}><View style={{ flex: 1 }}><Text style={ui.text}>{s.description}</Text><Text style={ui.muted}>{recipeName(recipes, s.recipe_id)} · 시작 가능</Text></View><Action label="시작" onPress={() => begin(s)} /></View>) : pending.length ? <View style={ui.line}><Text style={ui.text}>{pending[0].description}</Text><Text style={ui.muted}>{recipeName(recipes, pending[0].recipe_id)} · 계획상 {pending[0].start}분부터, 선행 작업 완료 후</Text></View> : <Text style={ui.muted}>남은 대기 작업이 없습니다.</Text>}
+        {next.length ? next.map(s => <View key={stepKey(s)} style={[ui.line, ui.row]}><View style={{ flex: 1 }}><Text style={ui.text}>{s.description}</Text><Text style={ui.muted}>{recipeName(recipes, s.recipe_id)} · 시작 가능</Text></View><Action label="시작" onPress={() => begin(s)} /></View>) : pending.length ? <View style={ui.line}><Text style={ui.text}>{pending[0].description}</Text><Text style={ui.muted}>{recipeName(recipes, pending[0].recipe_id)} · 앞 단계를 완료하면 시작</Text></View> : <Text style={ui.muted}>남은 대기 작업이 없습니다.</Text>}
       </View>
     </Screen>}
   </Modal>;
