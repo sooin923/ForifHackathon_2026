@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "description": "영상에서 추출된 레시피",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "레시피 이름"
+    },
+    "category": {
+      "type": "string",
+      "description": "레시피 종류",
+      "enum": ["그라탕/리조또", "떡/한과", "만두/면류", "찌개/전골/스튜", "부침", "샌드위치/햄버거", "국", "후식", "국&찌개", "밑반찬/김치", "밥", "음료", "반찬", "양념장", "빵/과자", "구이", "튀김/커틀릿", "피자", "찜", "양식", "조림", "기타", "도시락/간식", "일품", "나물/생채/샐러드", "볶음"]
+    },
+    "servings": {
+      "type": ["integer", "null"],
+      "description": "n인분 숫자로, 명시 없으면 null",
+      "minimum": 1
+    },
+    "servings_raw": {
+      "type": ["string", "null"],
+      "description": "n인분 글로, 명시 없으면 null"
+    },
+    "cooking_time": {
+      "type": ["integer", "null"],
+      "description": "조리시간 (분), 명시 없으면 null",
+      "minimum": 1
+    },
+    "servings_raw": {
+      "type": ["string", "null"],
+      "description": "조리시간, 명시 없으면 null"
+    },
+    "difficulty": {
+      "type": ["string", "null"],
+      "description": "난의도 (초보환영, 보통, 어려움), 명시 없으면 null",
+      "enum": ["초보환영, 보통, 어려움", null]
+    },
+    "ingredients_raw": {
+      "type": "string",
+      "description": "요리 재료"
+    },
+    "ingredients": {
+      "type": "array",
+      "description": "요리 재료 (형식화)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "재료 이름"
+          },
+          "amount": {
+            "type": "string",
+            "description": "재료 양"
+          }
+        },
+        "required": ["name", "amount"]
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "조리단계",
+      "items": {
+        "type": "object",
+        "properties": {
+          "order_no": {
+            "type": "integer",
+            "description": "단계 번쩨",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "description": "원문 조리단계 그대로"
+          }
+        },
+        "required": ["order_no", "description"]
+      }
+    },
+    "schedule_steps": {
+
+    }
+  },
+  "required": ["title", "servings", "servings_raw", "cooking_time", "difficulty", "ingredients_raw", "ingredients", "steps", "schedule_steps"]
+}
