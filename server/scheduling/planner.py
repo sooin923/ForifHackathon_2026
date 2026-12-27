@@ -6,9 +6,9 @@
 길을 찾는다(A*). 1분이 지날 때 드는 점수는 1 + 그때 기다리는 결과물들의 등급 점수다.
 상태가 너무 많으면 유망한 상태만 남기는 방식(beam)으로 바꿔서 답을 낸다.
 """
+import random
 from collections import defaultdict
 from heapq import heappop, heappush
-from itertools import count
 from math import gcd
 
 MAX_RECIPES = 2
@@ -16,9 +16,12 @@ MAX_BURNERS = 3
 WAIT_SCORE = {1: 0, 2: 1, 3: 2, None: 1}
 REQUIRED_FIELDS = ("minutes", "uses_burner", "needs_hands", "is_prep")
 
-MAX_STATES = 60_000  # 최적해 탐색에서 살펴볼 최대 상태 수
-BEAM_WIDTH = 300
+MAX_STATES = 8_000  # 최적해 탐색에서 살펴볼 최대 상태 수
+BEAM_WIDTH = 100
+LOCAL_STARTS, LOCAL_TRIES = 4, 500
+FINE_MINUTES = 60  # 이보다 오래 기다릴 때는 1분보다 크게 건너뛰며 살펴본다
 NOT_STARTED = -1
+PREP_MODES = ("before", "during")  # 손질을 조리 전에 끝낼지, 조리 중 손이 빌 때 할지
 
 
 class ScheduleError(ValueError):
@@ -29,8 +32,10 @@ class ScheduleError(ValueError):
         self.problems = problems
 
 
-def make_schedule(recipes, burners):
+def make_schedule(recipes, burners, prep_mode="before"):
     """recipes: {recipe_id: schedule_steps}. docs/SCHEMA.md의 POST /schedules 응답을 반환한다."""
+    if prep_mode not in PREP_MODES:
+        raise ValueError(f"prep_mode는 {', '.join(PREP_MODES)} 중 하나여야 합니다")
     if not 1 <= len(recipes) <= MAX_RECIPES:
         raise ValueError(f"메뉴는 1~{MAX_RECIPES}개여야 합니다")
     if not 1 <= burners <= MAX_BURNERS:
@@ -44,9 +49,9 @@ def make_schedule(recipes, burners):
          "minutes": s["minutes"], "minutes_estimated": s["minutes_estimated"],
          "cookware": s["cookware"], "needs_hands": s["needs_hands"]}
         for recipe_id, steps in recipes.items()
-        for s in _in_dependency_order(steps) if s["is_prep"]
+        for s in _in_dependency_order(steps) if s["is_prep"] and prep_mode == "before"
     ]
-    kitchen = _Kitchen(recipes, burners)
+    kitchen = _Kitchen(recipes, burners, prep_mode)
     starts = kitchen.solve()
     if starts is None:
         raise ScheduleError([
@@ -57,7 +62,7 @@ def make_schedule(recipes, burners):
         {"recipe_id": recipe_id, "step_no": s["step_no"], "description": s["description"],
          "start": start, "end": start + s["minutes"],
          "minutes_estimated": s["minutes_estimated"], "burner": None,
-         "cookware": s["cookware"], "needs_hands": s["needs_hands"]}
+         "cookware": s["cookware"], "needs_hands": s["needs_hands"], "is_prep": bool(s["is_prep"])}
         for (recipe_id, s), start in zip(kitchen.steps, starts)
     ]
     kitchen.assign_burners(items)
@@ -76,6 +81,9 @@ def check_steps(recipe_id, steps, allow_missing=False):
     if len(by_no) != len(steps):
         return [problem(None, "step_no가 겹칩니다")]
     problems = []
+    followed = [s["continuous_from"] for s in steps if s["continuous_from"] is not None]
+    if len(set(followed)) != len(followed):
+        problems.append(problem(None, "한 단계에 continuous_from으로 이어지는 단계가 둘 이상입니다"))
     for s in steps:
         no = s["step_no"]
         missing = [f for f in REQUIRED_FIELDS if s[f] is None]
@@ -114,12 +122,12 @@ def _in_dependency_order(steps):
 
 
 class _Kitchen:
-    """is_prep을 뺀 단계들과, 그 사이의 제약."""
+    """시간표에 넣을 단계들과, 그 사이의 제약. prep_mode가 before면 is_prep 단계는 뺀다."""
 
-    def __init__(self, recipes, burners):
+    def __init__(self, recipes, burners, prep_mode):
         self.burners = burners
         self.steps = [(r, s) for r, steps in recipes.items()
-                      for s in _in_dependency_order(steps) if not s["is_prep"]]
+                      for s in _in_dependency_order(steps) if prep_mode == "during" or not s["is_prep"]]
         index = {(r, s["step_no"]): i for i, (r, s) in enumerate(self.steps)}
         n = len(self.steps)
         self.needs = [[index[r, d] for d in s["depends_on"] if (r, d) in index] for r, s in self.steps]
@@ -140,13 +148,23 @@ class _Kitchen:
         for i in reversed(range(n)):
             self.tail[i] = max((self.minutes[j] + self.tail[j] for j in self.used_by[i]), default=0)
 
+        ancestors = []
+        for needs in self.needs:
+            ancestors.append(set(needs).union(*(ancestors[d] for d in needs)))
+        # 이어서 할 단계가 있는 단계: (앞 단계, 이어지는 단계, 앞 단계가 끝나기 전에 마쳐야 할 단계들)
+        # 손·불·도구를 안 쓰고 기다려도 되는 단계는 빨리 시작할수록 좋으므로 미루는 경우를 보지 않는다
+        self.at_once = [not (self.clash[i] or self.burner[i] or self.wait[i]) and i not in self.continues
+                        for i in range(n)]
+        self.links = [(i, j, sorted(ancestors[j] - ancestors[i] - {i}))
+                      for j, i in enumerate(self.continues) if i is not None]
+
     def solve(self):
         """단계별 시작 시각(분). 가능한 순서가 없으면 None."""
         if not self.steps:
             return []
         path, finished = self._search_best()
         if path is None and not finished:
-            path = self._search_beam()
+            path = self._search_local() or self._search_beam()
         if path is None:
             return None
         starts = [0] * len(self.steps)
@@ -192,11 +210,9 @@ class _Kitchen:
         # 시각마다 {상태: (점수, 직전 (시각, 상태), 그때 시작한 단계)}
         layers = defaultdict(dict, {0: {first: (0, None, ())}})
         best = None  # (점수, 시각, 상태)
-        for time in count():
-            if time > max(layers):
-                break
-            if time not in layers:
-                continue
+        times = [0]
+        while times:
+            time = heappop(times)
             layer = layers[time]
             ranked = sorted((entry[0] + self._at_least(state)[0], state) for state, entry in layer.items())
             for expected, state in ranked[:BEAM_WIDTH]:
@@ -204,6 +220,8 @@ class _Kitchen:
                     break
                 for started, after, passed, added in self._moves(state):
                     score, then = layer[state][0] + added, time + passed
+                    if then not in layers:
+                        heappush(times, then)
                     known = layers[then].get(after)
                     if known is None or score < known[0]:
                         layers[then][after] = (score, (time, state), started)
@@ -218,6 +236,119 @@ class _Kitchen:
                 path.append((before[0], started))
             at = before
         return path
+
+    def _search_local(self):
+        """완성 시각부터 거꾸로, 단계를 최대한 늦게 놓는다. 놓는 차례(order)와 "이것보다
+        먼저 끝내기"(ahead)를 조금씩 바꿔 가며 점수를 낮춘다.
+
+        이어서 하는 단계들은 한 덩어리로 놓는다. 그렇게 놓을 수 없는 관계면 None.
+        """
+        after = {i: j for i, j, _ in self.links}
+        blocks = []
+        for i, before in enumerate(self.continues):
+            if before is None:
+                block = [i]
+                while block[-1] in after:
+                    block.append(after[block[-1]])
+                blocks.append(block)
+        block_of = {i: b for b, block in enumerate(blocks) for i in block}
+        users = [{block_of[j] for i in block for j in self.used_by[i]} - {b} for b, block in enumerate(blocks)]
+
+        rng = random.Random(0)  # 같은 입력이면 항상 같은 순서표가 나오게
+        best = None
+        for _ in range(LOCAL_STARTS):
+            order = list(range(len(blocks)))[::-1]
+            if best is not None:
+                rng.shuffle(order)
+            ahead = {}
+            cost, starts = self._place(blocks, users, order, ahead)
+            if starts is None:
+                return None
+            if best is None or cost < best[0]:
+                best = cost, starts
+            for _ in range(LOCAL_TRIES if len(blocks) > 1 else 0):
+                changed, limits = order[:], dict(ahead)
+                block = changed.pop(rng.randrange(len(changed)))
+                if rng.random() < 0.5:
+                    changed.insert(rng.randrange(len(changed) + 1), block)
+                    if rng.random() < 0.5:
+                        limits.pop(block, None)
+                else:
+                    limits[block] = rng.choice(changed)
+                    changed.append(block)
+                found, starts = self._place(blocks, users, changed, limits)
+                if found <= cost:
+                    cost, order, ahead = found, changed, limits
+                    if cost < best[0]:
+                        best = cost, starts
+        return [(time, (i,)) for i, time in enumerate(best[1])]
+
+    def _place(self, blocks, users, order, ahead):
+        """order에서 앞에 있는 덩어리부터 뒤쪽 시간에 놓고 ((점수, 시간), 시작 시각들)을 돌려준다."""
+        n = len(self.steps)
+        starts, ends = [None] * n, [0] * n  # 완성 시각이 0, 그 전은 음수
+        placed, left, burning = set(), list(order), []
+        while left:
+            b = next((b for b in left if users[b] <= placed), None)
+            if b is None:
+                return None, None
+            left.remove(b)
+            block, end = blocks[b], 0
+            offsets, later = [], 0  # 덩어리의 끝에서 각 단계의 끝까지
+            for i in reversed(block):
+                offsets.append((i, later))
+                later += self.minutes[i]
+            for i, later in offsets:
+                for j in self.used_by[i]:
+                    if starts[j] is not None:
+                        end = min(end, starts[j] + later)
+            if ahead.get(b) in placed:
+                end = min(end, starts[blocks[ahead[b]][0]])
+            moved = True
+            while moved:
+                moved = False
+                for i, later in offsets:
+                    stop = end - later
+                    start = stop - self.minutes[i]
+                    limit = min((starts[j] for j in range(n) if self.clash[i] >> j & 1 and starts[j] is not None
+                                 and starts[j] < stop and start < ends[j]), default=stop)
+                    if self.burner[i]:
+                        over = [j for j in burning if starts[j] < stop and start < ends[j]]
+                        if any(sum(starts[j] <= t < ends[j] for j in over) >= self.burners
+                               for t in [start, *(starts[j] for j in over)] if t >= start):
+                            limit = min(limit, max(starts[j] for j in over))
+                    if limit < stop:
+                        end = limit + later
+                        moved = True
+                        break
+            for i, later in offsets:
+                ends[i] = end - later
+                starts[i] = ends[i] - self.minutes[i]
+                if self.burner[i]:
+                    burning.append(i)
+            placed.add(b)
+        total = -min(starts)
+        waited = sum(self.wait[i] * (max((starts[j] for j in self.used_by[i]), default=0) - ends[i]) for i in range(n))
+        return (total + waited, total), [s + total for s in starts]
+
+    def _stuck(self, state):
+        """하고 있는 단계가 끝나는 순간 이어서 할 단계를 절대 시작할 수 없으면 True."""
+        for i, j, others in self.links:
+            left = state[i]
+            if left <= 0:
+                continue
+            ends, hands = {}, 0
+            for d in others:  # 앞 단계가 먼저 오는 순서라 ends가 항상 채워져 있다
+                if state[d] == 0:
+                    continue
+                own = state[d] if state[d] > 0 else self.minutes[d]
+                ends[d] = own if state[d] > 0 else own + max((ends.get(k, 0) for k in self.needs[d]), default=0)
+                hands += own if self.hands[d] else 0
+                if ends[d] > left or hands > left:
+                    return True
+            if any(other > left and self.clash[j] >> k & 1 for k, other in enumerate(state)):
+                return True
+        return False
 
     def _at_least(self, state):
         """끝날 때까지 최소한 더 드는 (점수, 시간). 실제보다 크게 잡으면 안 된다."""
@@ -249,7 +380,7 @@ class _Kitchen:
                 before = self.continues[i]
                 must = before is not None and state[before] == 0  # 방금 끝났으니 바로 이어야 함
                 if all(state[d] == 0 for d in self.needs[i]):
-                    (forced if must else ready).append(i)
+                    (forced if must or self.at_once[i] else ready).append(i)
                 elif must:
                     return
         for i in forced:
@@ -268,6 +399,8 @@ class _Kitchen:
             after = list(state)
             for i in started:
                 after[i] = self.minutes[i]
+            if self._stuck(after):
+                continue
             per_minute = 1
             for i, left in enumerate(after):
                 if left == 0 and self.wait[i] and (
@@ -276,7 +409,7 @@ class _Kitchen:
                     per_minute += self.wait[i]
             # 새로 시작할 수 있는 단계가 없으면 다음에 하나 끝날 때까지 건너뛴다
             if any(after[i] == NOT_STARTED and self._fits(i, active, used) for i in ready):
-                passed = 1
+                passed = max(1, min(left for left in after if left > 0) // FINE_MINUTES)
             else:
                 passed = min(left for left in after if left > 0)
             yield (started, tuple(left - passed if left > 0 else left for left in after),

@@ -216,10 +216,17 @@ search(query="간단한 국물 요리", have=[12, 31, 45], max_minutes=20, top_k
 `POST /schedules` 요청. 화구 3개 이상은 3으로 보낸다.
 
 ```json
-{"recipe_ids": ["user_1", "mfds_123"], "burners": 2}
+{"recipe_ids": ["user_1", "mfds_123"], "burners": 2, "prep_mode": "before"}
 ```
 
-`POST /schedules` 응답. start와 end는 시작 후 몇 분인지, burner는 화구 번호(불을 안 쓰면 null)이다. `is_prep` 단계는 시각 없이 `prep`에 할 순서대로 담고, `items`에는 넣지 않는다. `title`은 요리 이름, `cookware`는 조리도구(없으면 null)이다. `minutes_estimated`가 true면 앱에서 "예상 시간"으로 표시한다.
+`prep_mode`는 손질(`is_prep`) 단계를 언제 할지다. 보내지 않으면 `before`다.
+
+| 값 | 뜻 | 응답 |
+| --- | --- | --- |
+| `before` | 손질을 모두 끝내고 조리 시작 | 손질은 `prep`에 들어간다. `total_minutes`에 손질 시간은 빠져 있다 |
+| `during` | 조리 중 손이 비는 시간에 손질 | `prep`은 빈 배열이고 손질도 `items`에 시각과 함께 들어간다. `total_minutes`에 손질 시간도 들어 있다 |
+
+`POST /schedules` 응답. start와 end는 시작 후 몇 분인지, burner는 화구 번호(불을 안 쓰면 null)이다. `before`일 때 `is_prep` 단계는 시각 없이 `prep`에 할 순서대로 담고, `items`에는 넣지 않는다. `items`의 `is_prep`은 손질 단계인지를 나타낸다(`before`면 항상 false). `title`은 요리 이름, `cookware`는 조리도구(없으면 null)이다. `minutes_estimated`가 true면 앱에서 "예상 시간"으로 표시한다.
 
 ```json
 {
@@ -228,7 +235,7 @@ search(query="간단한 국물 요리", have=[12, 31, 45], max_minutes=20, top_k
     {"recipe_id": "user_1", "title": "파스타", "step_no": 1, "description": "마늘 썰기", "minutes": 3, "minutes_estimated": true, "cookware": null, "needs_hands": true}
   ],
   "items": [
-    {"recipe_id": "user_1", "title": "파스타", "step_no": 2, "description": "물 끓이기", "start": 0, "end": 10, "minutes_estimated": true, "burner": 1, "cookware": "냄비", "needs_hands": false}
+    {"recipe_id": "user_1", "title": "파스타", "step_no": 2, "description": "물 끓이기", "start": 0, "end": 10, "minutes_estimated": true, "burner": 1, "cookware": "냄비", "needs_hands": false, "is_prep": false}
   ]
 }
 ```

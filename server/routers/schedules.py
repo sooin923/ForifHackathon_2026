@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -26,6 +26,7 @@ def scheduled_ids(db: Session, recipe_ids=None) -> set:
 class ScheduleIn(BaseModel):
     recipe_ids: List[str] = Field(min_length=1, max_length=MAX_RECIPES)
     burners: int = Field(ge=1, le=MAX_BURNERS)
+    prep_mode: Literal["before", "during"] = "before"  # 손질을 먼저 끝낼지, 조리 중에 끼울지
 
 
 def _load_steps(db: Session, recipe_id: str) -> list:
@@ -52,7 +53,8 @@ def create_schedule(body: ScheduleIn, db: Session = Depends(get_db)):
             raise HTTPException(404, f"레시피가 없습니다: {recipe_id}")
         titles[recipe_id] = recipe.title
     try:
-        result = make_schedule({r: _load_steps(db, r) for r in body.recipe_ids}, body.burners)
+        result = make_schedule({r: _load_steps(db, r) for r in body.recipe_ids},
+                               body.burners, body.prep_mode)
     except ScheduleError as e:
         raise HTTPException(422, {"message": "순서표를 만들 수 없습니다", "problems": e.problems})
     for step in result["prep"] + result["items"]:
