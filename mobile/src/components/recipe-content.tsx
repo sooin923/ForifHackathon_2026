@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Image, Linking, Text, View } from 'react-native';
 import { Action, Heading, palette, ui } from './primitives';
+import { IngredientIcon } from './ingredient-icon';
 import { canSchedule, type Recipe, type RecipeSummary } from '@/lib/api';
 
 export function RecipeImage({ uri, size }: { uri?: string | null; size?: number }) {
@@ -32,6 +33,7 @@ export function RecipeContent({ recipe }: { recipe: Recipe }) {
       <Heading>필요 재료</Heading>
       <Text style={ui.muted}>보유 {recipe.ingredients.length - missing.length}종 / 미보유·미확인 {missing.length}종 (수량 제외)</Text>
       {recipe.ingredients.length ? recipe.ingredients.map((i, idx) => <View key={idx} style={[ui.row, ui.line]}>
+        <IngredientIcon foodId={i.food_id} name={i.name} size={36} />
         <Text style={[ui.text, { flex: 1 }]}>{i.name}{i.amount ? `  ${i.amount}` : '  분량 미확인'}</Text>
         <Text style={[ui.muted, !i.in_fridge && { color: palette.error }]}>{i.in_fridge ? '보유' : i.food_id == null ? '미확인' : '부족'}</Text>
       </View>) : <Text style={ui.muted}>재료 정보가 없습니다.</Text>}

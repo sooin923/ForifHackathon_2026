@@ -28,8 +28,8 @@ export function Screen({ title, children, footer, safeBottom = false }: { title?
   </SafeAreaView>;
 }
 
-export function Action({ label, onPress, disabled = false, primary = false, selected = false }: { label: string; onPress: () => void; disabled?: boolean; primary?: boolean; selected?: boolean }) {
-  return <Pressable accessibilityRole="button" accessibilityState={{ disabled, selected }} disabled={disabled} onPress={onPress}
+export function Action({ label, accessibilityLabel, onPress, disabled = false, primary = false, selected = false }: { label: string; accessibilityLabel?: string; onPress: () => void; disabled?: boolean; primary?: boolean; selected?: boolean }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} accessibilityState={{ disabled, selected }} disabled={disabled} onPress={onPress}
     style={({ pressed }) => [styles.action, primary && styles.primary, selected && styles.selected, (pressed || disabled) && { opacity: 0.48 }]}>
     <Text style={[styles.actionText, primary && { color: '#fff' }]}>{label}</Text>
   </Pressable>;
@@ -44,7 +44,7 @@ export function Status({ loading, error, empty, retry }: { loading?: boolean; er
 }
 
 const styles = StyleSheet.create({
-  action: { borderWidth: 1, borderColor: palette.line, borderRadius: 6, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10 },
+  action: { borderWidth: 1, borderColor: palette.line, borderRadius: 6, minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 10 },
   primary: { backgroundColor: palette.ink, borderColor: palette.ink },
   selected: { backgroundColor: palette.selected, borderColor: palette.ink },
   actionText: { color: palette.ink, fontSize: 15, fontWeight: '500', textAlign: 'center' },

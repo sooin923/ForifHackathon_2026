@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Action, Field, Heading, palette, Screen, Status, ui } from '@/components/primitives';
 import { RecipeImage } from '@/components/recipe-content';
+import { IngredientIcon } from '@/components/ingredient-icon';
 import { CookingSession } from '@/components/cooking-session';
 import { api, errorMessage, type Recipe, type RecipeSummary, type Schedule } from '@/lib/api';
 
@@ -86,6 +87,7 @@ export default function CookScreen() {
         {details.map(r => <View key={r.id} style={ui.section}>
           <Text style={ui.heading}>{r.title}</Text>
           {r.ingredients.length ? r.ingredients.map((i, index) => <View key={index} style={ui.row}>
+            <IngredientIcon foodId={i.food_id} name={i.name} size={36} />
             <Text style={[ui.text, { flex: 1 }]}>{i.name}{i.amount ? ` · ${i.amount}` : ''}</Text><Text style={[ui.muted, !i.in_fridge && { color: palette.error }]}>{i.in_fridge ? '보유' : i.food_id == null ? '미확인' : '부족'}</Text>
           </View>) : <Text style={ui.muted}>재료 정보가 없습니다.</Text>}
         </View>)}

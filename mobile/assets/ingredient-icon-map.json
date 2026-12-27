@@ -1,0 +1,3782 @@
+[
+  {
+    "food_id": 1,
+    "name": "쌀",
+    "icon_id": "rice",
+    "match": "direct"
+  },
+  {
+    "food_id": 2,
+    "name": "현미",
+    "icon_id": "brown-rice",
+    "match": "direct"
+  },
+  {
+    "food_id": 3,
+    "name": "찹쌀",
+    "icon_id": "rice",
+    "match": "related"
+  },
+  {
+    "food_id": 4,
+    "name": "흑미",
+    "icon_id": "black-rice",
+    "match": "direct"
+  },
+  {
+    "food_id": 5,
+    "name": "보리",
+    "icon_id": "barley",
+    "match": "direct"
+  },
+  {
+    "food_id": 6,
+    "name": "귀리",
+    "icon_id": "oats",
+    "match": "direct"
+  },
+  {
+    "food_id": 7,
+    "name": "밀",
+    "icon_id": "grains",
+    "match": "family"
+  },
+  {
+    "food_id": 8,
+    "name": "조",
+    "icon_id": "grains",
+    "match": "family"
+  },
+  {
+    "food_id": 9,
+    "name": "수수",
+    "icon_id": "grains",
+    "match": "family"
+  },
+  {
+    "food_id": 10,
+    "name": "기장",
+    "icon_id": "grains",
+    "match": "family"
+  },
+  {
+    "food_id": 11,
+    "name": "퀴노아",
+    "icon_id": "quinoa",
+    "match": "direct"
+  },
+  {
+    "food_id": 12,
+    "name": "콩",
+    "icon_id": "soybean",
+    "match": "direct"
+  },
+  {
+    "food_id": 13,
+    "name": "검은콩",
+    "icon_id": "black-bean",
+    "match": "direct"
+  },
+  {
+    "food_id": 14,
+    "name": "팥",
+    "icon_id": "red-kidney-bean",
+    "match": "related"
+  },
+  {
+    "food_id": 15,
+    "name": "녹두",
+    "icon_id": "legumes",
+    "match": "family"
+  },
+  {
+    "food_id": 16,
+    "name": "완두콩",
+    "icon_id": "pea",
+    "match": "direct"
+  },
+  {
+    "food_id": 17,
+    "name": "렌틸콩",
+    "icon_id": "lentil",
+    "match": "direct"
+  },
+  {
+    "food_id": 18,
+    "name": "병아리콩",
+    "icon_id": "chickpea",
+    "match": "direct"
+  },
+  {
+    "food_id": 19,
+    "name": "옥수수",
+    "icon_id": "sweetcorn",
+    "match": "direct"
+  },
+  {
+    "food_id": 20,
+    "name": "밥",
+    "icon_id": "rice",
+    "match": "related"
+  },
+  {
+    "food_id": 21,
+    "name": "현미밥",
+    "icon_id": "brown-rice",
+    "match": "related"
+  },
+  {
+    "food_id": 22,
+    "name": "찹쌀가루",
+    "icon_id": "flour",
+    "match": "related"
+  },
+  {
+    "food_id": 23,
+    "name": "밀가루",
+    "icon_id": "flour",
+    "match": "direct"
+  },
+  {
+    "food_id": 24,
+    "name": "박력분",
+    "icon_id": "flour",
+    "match": "related"
+  },
+  {
+    "food_id": 25,
+    "name": "중력분",
+    "icon_id": "flour",
+    "match": "related"
+  },
+  {
+    "food_id": 26,
+    "name": "강력분",
+    "icon_id": "flour",
+    "match": "related"
+  },
+  {
+    "food_id": 27,
+    "name": "부침가루",
+    "icon_id": "flour",
+    "match": "related"
+  },
+  {
+    "food_id": 28,
+    "name": "튀김가루",
+    "icon_id": "flour",
+    "match": "related"
+  },
+  {
+    "food_id": 29,
+    "name": "전분",
+    "icon_id": "cornstarch",
+    "match": "related"
+  },
+  {
+    "food_id": 30,
+    "name": "감자전분",
+    "icon_id": "cornstarch",
+    "match": "related"
+  },
+  {
+    "food_id": 31,
+    "name": "옥수수전분",
+    "icon_id": "cornstarch",
+    "match": "direct"
+  },
+  {
+    "food_id": 32,
+    "name": "빵가루",
+    "icon_id": "breadcrumbs",
+    "match": "direct"
+  },
+  {
+    "food_id": 33,
+    "name": "식빵",
+    "icon_id": "sandwich-bread",
+    "match": "direct"
+  },
+  {
+    "food_id": 34,
+    "name": "빵",
+    "icon_id": "breads",
+    "match": "family"
+  },
+  {
+    "food_id": 35,
+    "name": "바게트",
+    "icon_id": "baguette",
+    "match": "direct"
+  },
+  {
+    "food_id": 36,
+    "name": "떡",
+    "icon_id": "korean-rice-cake",
+    "match": "direct"
+  },
+  {
+    "food_id": 37,
+    "name": "가래떡",
+    "icon_id": "korean-rice-cake",
+    "match": "related"
+  },
+  {
+    "food_id": 38,
+    "name": "떡볶이떡",
+    "icon_id": "korean-rice-cake",
+    "match": "related"
+  },
+  {
+    "food_id": 39,
+    "name": "떡국떡",
+    "icon_id": "korean-rice-cake",
+    "match": "related"
+  },
+  {
+    "food_id": 40,
+    "name": "국수",
+    "icon_id": "noodles",
+    "match": "family"
+  },
+  {
+    "food_id": 41,
+    "name": "소면",
+    "icon_id": "noodles",
+    "match": "related"
+  },
+  {
+    "food_id": 42,
+    "name": "중면",
+    "icon_id": "noodles",
+    "match": "related"
+  },
+  {
+    "food_id": 43,
+    "name": "우동면",
+    "icon_id": "udon",
+    "match": "direct"
+  },
+  {
+    "food_id": 44,
+    "name": "라면",
+    "icon_id": "ramen-noodles",
+    "match": "direct"
+  },
+  {
+    "food_id": 45,
+    "name": "당면",
+    "icon_id": "noodles",
+    "match": "family"
+  },
+  {
+    "food_id": 46,
+    "name": "쌀국수면",
+    "icon_id": "rice-noodles",
+    "match": "direct"
+  },
+  {
+    "food_id": 47,
+    "name": "메밀면",
+    "icon_id": "noodles",
+    "match": "related"
+  },
+  {
+    "food_id": 48,
+    "name": "칼국수면",
+    "icon_id": "noodles",
+    "match": "related"
+  },
+  {
+    "food_id": 49,
+    "name": "스파게티면",
+    "icon_id": "spaghetti",
+    "match": "direct"
+  },
+  {
+    "food_id": 50,
+    "name": "파스타면",
+    "icon_id": "pasta",
+    "match": "family"
+  },
+  {
+    "food_id": 51,
+    "name": "펜네",
+    "icon_id": "penne",
+    "match": "direct"
+  },
+  {
+    "food_id": 52,
+    "name": "푸실리",
+    "icon_id": "fusilli",
+    "match": "direct"
+  },
+  {
+    "food_id": 53,
+    "name": "마카로니",
+    "icon_id": "macaroni",
+    "match": "direct"
+  },
+  {
+    "food_id": 54,
+    "name": "라자냐",
+    "icon_id": "lasagne-sheets",
+    "match": "direct"
+  },
+  {
+    "food_id": 55,
+    "name": "만두피",
+    "icon_id": "wonton-wrapper",
+    "match": "direct"
+  },
+  {
+    "food_id": 56,
+    "name": "또띠아",
+    "icon_id": "tortilla",
+    "match": "direct"
+  },
+  {
+    "food_id": 57,
+    "name": "오트밀",
+    "icon_id": "rolled-oats",
+    "match": "direct"
+  },
+  {
+    "food_id": 58,
+    "name": "시리얼",
+    "icon_id": "breakfast-cereal",
+    "match": "direct"
+  },
+  {
+    "food_id": 59,
+    "name": "대파",
+    "icon_id": "spring-onion",
+    "match": "related"
+  },
+  {
+    "food_id": 60,
+    "name": "쪽파",
+    "icon_id": "spring-onion",
+    "match": "direct"
+  },
+  {
+    "food_id": 61,
+    "name": "실파",
+    "icon_id": "spring-onion",
+    "match": "related"
+  },
+  {
+    "food_id": 62,
+    "name": "양파",
+    "icon_id": "onion",
+    "match": "direct"
+  },
+  {
+    "food_id": 63,
+    "name": "적양파",
+    "icon_id": "red-onion",
+    "match": "direct"
+  },
+  {
+    "food_id": 64,
+    "name": "마늘",
+    "icon_id": "garlic",
+    "match": "direct"
+  },
+  {
+    "food_id": 65,
+    "name": "다진 마늘",
+    "icon_id": "garlic-paste",
+    "match": "related"
+  },
+  {
+    "food_id": 66,
+    "name": "생강",
+    "icon_id": "ginger",
+    "match": "direct"
+  },
+  {
+    "food_id": 67,
+    "name": "부추",
+    "icon_id": "chives",
+    "match": "related"
+  },
+  {
+    "food_id": 68,
+    "name": "갓",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 69,
+    "name": "미나리",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 70,
+    "name": "쑥갓",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 71,
+    "name": "시금치",
+    "icon_id": "spinach",
+    "match": "direct"
+  },
+  {
+    "food_id": 72,
+    "name": "청경채",
+    "icon_id": "pak-choi",
+    "match": "direct"
+  },
+  {
+    "food_id": 73,
+    "name": "상추",
+    "icon_id": "lettuce",
+    "match": "direct"
+  },
+  {
+    "food_id": 74,
+    "name": "깻잎",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 75,
+    "name": "케일",
+    "icon_id": "kale",
+    "match": "direct"
+  },
+  {
+    "food_id": 76,
+    "name": "근대",
+    "icon_id": "chard",
+    "match": "direct"
+  },
+  {
+    "food_id": 77,
+    "name": "아욱",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 78,
+    "name": "열무",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 79,
+    "name": "얼갈이배추",
+    "icon_id": "chinese-cabbage",
+    "match": "related"
+  },
+  {
+    "food_id": 80,
+    "name": "배추",
+    "icon_id": "chinese-cabbage",
+    "match": "direct"
+  },
+  {
+    "food_id": 81,
+    "name": "양배추",
+    "icon_id": "cabbage",
+    "match": "direct"
+  },
+  {
+    "food_id": 82,
+    "name": "적양배추",
+    "icon_id": "red-cabbage",
+    "match": "direct"
+  },
+  {
+    "food_id": 83,
+    "name": "무",
+    "icon_id": "radish",
+    "match": "related"
+  },
+  {
+    "food_id": 84,
+    "name": "알타리무",
+    "icon_id": "radish",
+    "match": "related"
+  },
+  {
+    "food_id": 85,
+    "name": "당근",
+    "icon_id": "carrot",
+    "match": "direct"
+  },
+  {
+    "food_id": 86,
+    "name": "감자",
+    "icon_id": "potato",
+    "match": "direct"
+  },
+  {
+    "food_id": 87,
+    "name": "고구마",
+    "icon_id": "sweet-potato",
+    "match": "direct"
+  },
+  {
+    "food_id": 88,
+    "name": "애호박",
+    "icon_id": "courgette",
+    "match": "related"
+  },
+  {
+    "food_id": 89,
+    "name": "단호박",
+    "icon_id": "squash",
+    "match": "related"
+  },
+  {
+    "food_id": 90,
+    "name": "늙은호박",
+    "icon_id": "pumpkin",
+    "match": "direct"
+  },
+  {
+    "food_id": 91,
+    "name": "오이",
+    "icon_id": "cucumber",
+    "match": "direct"
+  },
+  {
+    "food_id": 92,
+    "name": "가지",
+    "icon_id": "aubergine",
+    "match": "direct"
+  },
+  {
+    "food_id": 93,
+    "name": "토마토",
+    "icon_id": "tomato",
+    "match": "direct"
+  },
+  {
+    "food_id": 94,
+    "name": "방울토마토",
+    "icon_id": "cherry-tomato",
+    "match": "direct"
+  },
+  {
+    "food_id": 95,
+    "name": "파프리카",
+    "icon_id": "bell-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 96,
+    "name": "피망",
+    "icon_id": "bell-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 97,
+    "name": "풋고추",
+    "icon_id": "green-chilli",
+    "match": "direct"
+  },
+  {
+    "food_id": 98,
+    "name": "청양고추",
+    "icon_id": "green-chilli",
+    "match": "related"
+  },
+  {
+    "food_id": 99,
+    "name": "홍고추",
+    "icon_id": "chili-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 100,
+    "name": "꽈리고추",
+    "icon_id": "green-chilli",
+    "match": "related"
+  },
+  {
+    "food_id": 101,
+    "name": "고추",
+    "icon_id": "chili-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 102,
+    "name": "브로콜리",
+    "icon_id": "broccoli",
+    "match": "direct"
+  },
+  {
+    "food_id": 103,
+    "name": "콜리플라워",
+    "icon_id": "cauliflower",
+    "match": "direct"
+  },
+  {
+    "food_id": 104,
+    "name": "아스파라거스",
+    "icon_id": "asparagus",
+    "match": "direct"
+  },
+  {
+    "food_id": 105,
+    "name": "샐러리",
+    "icon_id": "celery",
+    "match": "direct"
+  },
+  {
+    "food_id": 106,
+    "name": "샐러드채소",
+    "icon_id": "mixed-salad-leaves",
+    "match": "direct"
+  },
+  {
+    "food_id": 107,
+    "name": "콩나물",
+    "icon_id": "sprouts",
+    "match": "direct"
+  },
+  {
+    "food_id": 108,
+    "name": "숙주",
+    "icon_id": "sprouts",
+    "match": "direct"
+  },
+  {
+    "food_id": 109,
+    "name": "고사리",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 110,
+    "name": "도라지",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 111,
+    "name": "취나물",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 112,
+    "name": "두릅",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 113,
+    "name": "참나물",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 114,
+    "name": "우엉",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 115,
+    "name": "연근",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 116,
+    "name": "죽순",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 117,
+    "name": "마",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 118,
+    "name": "토란",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 119,
+    "name": "비트",
+    "icon_id": "beetroot",
+    "match": "direct"
+  },
+  {
+    "food_id": 120,
+    "name": "순무",
+    "icon_id": "turnip",
+    "match": "direct"
+  },
+  {
+    "food_id": 121,
+    "name": "연잎",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 122,
+    "name": "방풍나물",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 123,
+    "name": "냉이",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 124,
+    "name": "달래",
+    "icon_id": "spring-onion",
+    "match": "related"
+  },
+  {
+    "food_id": 125,
+    "name": "씀바귀",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 126,
+    "name": "곤드레",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 127,
+    "name": "고구마줄기",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 128,
+    "name": "표고버섯",
+    "icon_id": "shiitake-mushroom",
+    "match": "direct"
+  },
+  {
+    "food_id": 129,
+    "name": "느타리버섯",
+    "icon_id": "oyster-mushroom",
+    "match": "direct"
+  },
+  {
+    "food_id": 130,
+    "name": "새송이버섯",
+    "icon_id": "oyster-mushroom",
+    "match": "related"
+  },
+  {
+    "food_id": 131,
+    "name": "팽이버섯",
+    "icon_id": "mushrooms",
+    "match": "family"
+  },
+  {
+    "food_id": 132,
+    "name": "양송이버섯",
+    "icon_id": "mushrooms",
+    "match": "family"
+  },
+  {
+    "food_id": 133,
+    "name": "목이버섯",
+    "icon_id": "mushrooms",
+    "match": "family"
+  },
+  {
+    "food_id": 134,
+    "name": "송이버섯",
+    "icon_id": "mushrooms",
+    "match": "family"
+  },
+  {
+    "food_id": 135,
+    "name": "만가닥버섯",
+    "icon_id": "mushrooms",
+    "match": "family"
+  },
+  {
+    "food_id": 136,
+    "name": "버섯",
+    "icon_id": "mushrooms",
+    "match": "family"
+  },
+  {
+    "food_id": 137,
+    "name": "건표고버섯",
+    "icon_id": "shiitake-mushroom",
+    "match": "related"
+  },
+  {
+    "food_id": 138,
+    "name": "사과",
+    "icon_id": "apple",
+    "match": "direct"
+  },
+  {
+    "food_id": 139,
+    "name": "배",
+    "icon_id": "pear",
+    "match": "direct"
+  },
+  {
+    "food_id": 140,
+    "name": "바나나",
+    "icon_id": "banana",
+    "match": "direct"
+  },
+  {
+    "food_id": 141,
+    "name": "딸기",
+    "icon_id": "strawberry",
+    "match": "direct"
+  },
+  {
+    "food_id": 142,
+    "name": "포도",
+    "icon_id": "grape",
+    "match": "direct"
+  },
+  {
+    "food_id": 143,
+    "name": "청포도",
+    "icon_id": "grape",
+    "match": "direct"
+  },
+  {
+    "food_id": 144,
+    "name": "귤",
+    "icon_id": "mandarin",
+    "match": "direct"
+  },
+  {
+    "food_id": 145,
+    "name": "오렌지",
+    "icon_id": "orange",
+    "match": "direct"
+  },
+  {
+    "food_id": 146,
+    "name": "레몬",
+    "icon_id": "lemon",
+    "match": "direct"
+  },
+  {
+    "food_id": 147,
+    "name": "라임",
+    "icon_id": "lime",
+    "match": "direct"
+  },
+  {
+    "food_id": 148,
+    "name": "자몽",
+    "icon_id": "fruits",
+    "match": "family"
+  },
+  {
+    "food_id": 149,
+    "name": "키위",
+    "icon_id": "kiwi",
+    "match": "direct"
+  },
+  {
+    "food_id": 150,
+    "name": "망고",
+    "icon_id": "mango",
+    "match": "direct"
+  },
+  {
+    "food_id": 151,
+    "name": "복숭아",
+    "icon_id": "peach",
+    "match": "direct"
+  },
+  {
+    "food_id": 152,
+    "name": "자두",
+    "icon_id": "plum",
+    "match": "direct"
+  },
+  {
+    "food_id": 153,
+    "name": "수박",
+    "icon_id": "watermelon",
+    "match": "direct"
+  },
+  {
+    "food_id": 154,
+    "name": "멜론",
+    "icon_id": "melon",
+    "match": "direct"
+  },
+  {
+    "food_id": 155,
+    "name": "참외",
+    "icon_id": "melon",
+    "match": "related"
+  },
+  {
+    "food_id": 156,
+    "name": "파인애플",
+    "icon_id": "pineapple",
+    "match": "direct"
+  },
+  {
+    "food_id": 157,
+    "name": "감",
+    "icon_id": "fruits",
+    "match": "family"
+  },
+  {
+    "food_id": 158,
+    "name": "홍시",
+    "icon_id": "fruits",
+    "match": "family"
+  },
+  {
+    "food_id": 159,
+    "name": "곶감",
+    "icon_id": "fruits",
+    "match": "family"
+  },
+  {
+    "food_id": 160,
+    "name": "블루베리",
+    "icon_id": "blueberry",
+    "match": "direct"
+  },
+  {
+    "food_id": 161,
+    "name": "체리",
+    "icon_id": "cherry",
+    "match": "direct"
+  },
+  {
+    "food_id": 162,
+    "name": "유자",
+    "icon_id": "lemon",
+    "match": "related"
+  },
+  {
+    "food_id": 163,
+    "name": "매실",
+    "icon_id": "plum",
+    "match": "related"
+  },
+  {
+    "food_id": 164,
+    "name": "대추",
+    "icon_id": "date",
+    "match": "related"
+  },
+  {
+    "food_id": 165,
+    "name": "건포도",
+    "icon_id": "raisins",
+    "match": "direct"
+  },
+  {
+    "food_id": 166,
+    "name": "아보카도",
+    "icon_id": "avocado",
+    "match": "direct"
+  },
+  {
+    "food_id": 167,
+    "name": "쇠고기",
+    "icon_id": "beef",
+    "match": "direct"
+  },
+  {
+    "food_id": 168,
+    "name": "소고기 안심",
+    "icon_id": "beef-steak",
+    "match": "related"
+  },
+  {
+    "food_id": 169,
+    "name": "소고기 등심",
+    "icon_id": "beef-steak",
+    "match": "related"
+  },
+  {
+    "food_id": 170,
+    "name": "소고기 채끝",
+    "icon_id": "beef-steak",
+    "match": "related"
+  },
+  {
+    "food_id": 171,
+    "name": "소고기 양지",
+    "icon_id": "beef",
+    "match": "related"
+  },
+  {
+    "food_id": 172,
+    "name": "소고기 사태",
+    "icon_id": "beef",
+    "match": "related"
+  },
+  {
+    "food_id": 173,
+    "name": "소고기 우둔",
+    "icon_id": "beef",
+    "match": "related"
+  },
+  {
+    "food_id": 174,
+    "name": "소고기 갈비",
+    "icon_id": "beef-short-rib",
+    "match": "related"
+  },
+  {
+    "food_id": 175,
+    "name": "다진 소고기",
+    "icon_id": "minced-beef",
+    "match": "direct"
+  },
+  {
+    "food_id": 176,
+    "name": "소고기 불고기용",
+    "icon_id": "beef-stir-fry-strips",
+    "match": "related"
+  },
+  {
+    "food_id": 177,
+    "name": "돼지고기",
+    "icon_id": "pork",
+    "match": "direct"
+  },
+  {
+    "food_id": 178,
+    "name": "돼지고기 삼겹살",
+    "icon_id": "pork-belly",
+    "match": "direct"
+  },
+  {
+    "food_id": 179,
+    "name": "돼지고기 목살",
+    "icon_id": "pork-shoulder",
+    "match": "related"
+  },
+  {
+    "food_id": 180,
+    "name": "돼지고기 안심",
+    "icon_id": "pork-tenderloin",
+    "match": "direct"
+  },
+  {
+    "food_id": 181,
+    "name": "돼지고기 등심",
+    "icon_id": "pork-loin",
+    "match": "direct"
+  },
+  {
+    "food_id": 182,
+    "name": "돼지고기 앞다리살",
+    "icon_id": "pork-shoulder",
+    "match": "direct"
+  },
+  {
+    "food_id": 183,
+    "name": "돼지고기 뒷다리살",
+    "icon_id": "pork",
+    "match": "related"
+  },
+  {
+    "food_id": 184,
+    "name": "돼지고기 갈비",
+    "icon_id": "baby-back-ribs",
+    "match": "direct"
+  },
+  {
+    "food_id": 185,
+    "name": "다진 돼지고기",
+    "icon_id": "pork-mince",
+    "match": "direct"
+  },
+  {
+    "food_id": 186,
+    "name": "닭고기",
+    "icon_id": "chicken",
+    "match": "direct"
+  },
+  {
+    "food_id": 187,
+    "name": "닭가슴살",
+    "icon_id": "chicken-breast",
+    "match": "direct"
+  },
+  {
+    "food_id": 188,
+    "name": "닭다리살",
+    "icon_id": "chicken-thigh",
+    "match": "direct"
+  },
+  {
+    "food_id": 189,
+    "name": "닭날개",
+    "icon_id": "chicken-wing",
+    "match": "direct"
+  },
+  {
+    "food_id": 190,
+    "name": "닭다리",
+    "icon_id": "chicken-leg",
+    "match": "direct"
+  },
+  {
+    "food_id": 191,
+    "name": "통닭",
+    "icon_id": "whole-chicken",
+    "match": "direct"
+  },
+  {
+    "food_id": 192,
+    "name": "오리고기",
+    "icon_id": "duck",
+    "match": "direct"
+  },
+  {
+    "food_id": 193,
+    "name": "훈제오리",
+    "icon_id": "duck",
+    "match": "related"
+  },
+  {
+    "food_id": 194,
+    "name": "양고기",
+    "icon_id": "lamb",
+    "match": "direct"
+  },
+  {
+    "food_id": 195,
+    "name": "베이컨",
+    "icon_id": "bacon",
+    "match": "direct"
+  },
+  {
+    "food_id": 196,
+    "name": "햄",
+    "icon_id": "ham",
+    "match": "direct"
+  },
+  {
+    "food_id": 197,
+    "name": "소시지",
+    "icon_id": "sausage",
+    "match": "direct"
+  },
+  {
+    "food_id": 198,
+    "name": "스팸",
+    "icon_id": "ham",
+    "match": "related"
+  },
+  {
+    "food_id": 199,
+    "name": "계란",
+    "icon_id": "eggs",
+    "match": "family"
+  },
+  {
+    "food_id": 200,
+    "name": "메추리알",
+    "icon_id": "eggs",
+    "match": "related"
+  },
+  {
+    "food_id": 201,
+    "name": "두부",
+    "icon_id": "tofu",
+    "match": "direct"
+  },
+  {
+    "food_id": 202,
+    "name": "연두부",
+    "icon_id": "tofu",
+    "match": "related"
+  },
+  {
+    "food_id": 203,
+    "name": "순두부",
+    "icon_id": "tofu",
+    "match": "related"
+  },
+  {
+    "food_id": 204,
+    "name": "부침두부",
+    "icon_id": "tofu",
+    "match": "related"
+  },
+  {
+    "food_id": 205,
+    "name": "찌개두부",
+    "icon_id": "tofu",
+    "match": "related"
+  },
+  {
+    "food_id": 206,
+    "name": "유부",
+    "icon_id": "tofu",
+    "match": "related"
+  },
+  {
+    "food_id": 207,
+    "name": "비지",
+    "icon_id": "plant-proteins",
+    "match": "family"
+  },
+  {
+    "food_id": 208,
+    "name": "콩비지",
+    "icon_id": "plant-proteins",
+    "match": "family"
+  },
+  {
+    "food_id": 209,
+    "name": "청포묵",
+    "icon_id": "plant-proteins",
+    "match": "related"
+  },
+  {
+    "food_id": 210,
+    "name": "도토리묵",
+    "icon_id": "plant-proteins",
+    "match": "related"
+  },
+  {
+    "food_id": 211,
+    "name": "곤약",
+    "icon_id": "plant-proteins",
+    "match": "related"
+  },
+  {
+    "food_id": 212,
+    "name": "고등어",
+    "icon_id": "mackerel",
+    "match": "direct"
+  },
+  {
+    "food_id": 213,
+    "name": "갈치",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 214,
+    "name": "삼치",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 215,
+    "name": "꽁치",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 216,
+    "name": "연어",
+    "icon_id": "salmon",
+    "match": "direct"
+  },
+  {
+    "food_id": 217,
+    "name": "참치",
+    "icon_id": "tuna",
+    "match": "direct"
+  },
+  {
+    "food_id": 218,
+    "name": "참치캔",
+    "icon_id": "tuna-in-brine",
+    "match": "related"
+  },
+  {
+    "food_id": 219,
+    "name": "대구",
+    "icon_id": "cod",
+    "match": "direct"
+  },
+  {
+    "food_id": 220,
+    "name": "명태",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 221,
+    "name": "동태",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 222,
+    "name": "코다리",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 223,
+    "name": "황태",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 224,
+    "name": "북어",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 225,
+    "name": "조기",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 226,
+    "name": "가자미",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 227,
+    "name": "장어",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 228,
+    "name": "광어",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 229,
+    "name": "우럭",
+    "icon_id": "sea-bass",
+    "match": "related"
+  },
+  {
+    "food_id": 230,
+    "name": "멸치",
+    "icon_id": "anchovy",
+    "match": "direct"
+  },
+  {
+    "food_id": 231,
+    "name": "국물용 멸치",
+    "icon_id": "anchovy",
+    "match": "related"
+  },
+  {
+    "food_id": 232,
+    "name": "잔멸치",
+    "icon_id": "anchovy",
+    "match": "related"
+  },
+  {
+    "food_id": 233,
+    "name": "다시마",
+    "icon_id": "seaweed",
+    "match": "direct"
+  },
+  {
+    "food_id": 234,
+    "name": "미역",
+    "icon_id": "seaweed",
+    "match": "direct"
+  },
+  {
+    "food_id": 235,
+    "name": "김",
+    "icon_id": "seaweed",
+    "match": "direct"
+  },
+  {
+    "food_id": 236,
+    "name": "파래",
+    "icon_id": "seaweed",
+    "match": "direct"
+  },
+  {
+    "food_id": 237,
+    "name": "톳",
+    "icon_id": "seaweed",
+    "match": "direct"
+  },
+  {
+    "food_id": 238,
+    "name": "매생이",
+    "icon_id": "seaweed",
+    "match": "direct"
+  },
+  {
+    "food_id": 239,
+    "name": "김가루",
+    "icon_id": "seaweed",
+    "match": "direct"
+  },
+  {
+    "food_id": 240,
+    "name": "오징어",
+    "icon_id": "squid",
+    "match": "direct"
+  },
+  {
+    "food_id": 241,
+    "name": "마른오징어",
+    "icon_id": "squid",
+    "match": "related"
+  },
+  {
+    "food_id": 242,
+    "name": "낙지",
+    "icon_id": "octopus",
+    "match": "related"
+  },
+  {
+    "food_id": 243,
+    "name": "문어",
+    "icon_id": "octopus",
+    "match": "direct"
+  },
+  {
+    "food_id": 244,
+    "name": "주꾸미",
+    "icon_id": "octopus",
+    "match": "related"
+  },
+  {
+    "food_id": 245,
+    "name": "새우",
+    "icon_id": "prawn",
+    "match": "direct"
+  },
+  {
+    "food_id": 246,
+    "name": "건새우",
+    "icon_id": "prawn",
+    "match": "related"
+  },
+  {
+    "food_id": 247,
+    "name": "칵테일새우",
+    "icon_id": "prawn",
+    "match": "related"
+  },
+  {
+    "food_id": 248,
+    "name": "꽃게",
+    "icon_id": "crab",
+    "match": "direct"
+  },
+  {
+    "food_id": 249,
+    "name": "게",
+    "icon_id": "crab",
+    "match": "direct"
+  },
+  {
+    "food_id": 250,
+    "name": "바지락",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 251,
+    "name": "홍합",
+    "icon_id": "mussel",
+    "match": "direct"
+  },
+  {
+    "food_id": 252,
+    "name": "굴",
+    "icon_id": "oyster",
+    "match": "direct"
+  },
+  {
+    "food_id": 253,
+    "name": "전복",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 254,
+    "name": "조개",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 255,
+    "name": "꼬막",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 256,
+    "name": "가리비",
+    "icon_id": "scallop",
+    "match": "direct"
+  },
+  {
+    "food_id": 257,
+    "name": "소라",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 258,
+    "name": "어묵",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 259,
+    "name": "맛살",
+    "icon_id": "fish",
+    "match": "related"
+  },
+  {
+    "food_id": 260,
+    "name": "게맛살",
+    "icon_id": "crab",
+    "match": "related"
+  },
+  {
+    "food_id": 261,
+    "name": "명란젓",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 262,
+    "name": "새우젓",
+    "icon_id": "prawn",
+    "match": "related"
+  },
+  {
+    "food_id": 263,
+    "name": "멸치액젓",
+    "icon_id": "fish-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 264,
+    "name": "까나리액젓",
+    "icon_id": "fish-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 265,
+    "name": "우유",
+    "icon_id": "milk",
+    "match": "direct"
+  },
+  {
+    "food_id": 266,
+    "name": "두유",
+    "icon_id": "plant-milk",
+    "match": "direct"
+  },
+  {
+    "food_id": 267,
+    "name": "생크림",
+    "icon_id": "cream",
+    "match": "direct"
+  },
+  {
+    "food_id": 268,
+    "name": "휘핑크림",
+    "icon_id": "whipped-cream",
+    "match": "direct"
+  },
+  {
+    "food_id": 269,
+    "name": "플레인 요구르트",
+    "icon_id": "yogurt",
+    "match": "direct"
+  },
+  {
+    "food_id": 270,
+    "name": "요구르트",
+    "icon_id": "yogurt",
+    "match": "direct"
+  },
+  {
+    "food_id": 271,
+    "name": "그릭요거트",
+    "icon_id": "yogurt",
+    "match": "related"
+  },
+  {
+    "food_id": 272,
+    "name": "치즈",
+    "icon_id": "cheeses",
+    "match": "family"
+  },
+  {
+    "food_id": 273,
+    "name": "모차렐라치즈",
+    "icon_id": "mozzarella",
+    "match": "direct"
+  },
+  {
+    "food_id": 274,
+    "name": "체더치즈",
+    "icon_id": "cheddar",
+    "match": "direct"
+  },
+  {
+    "food_id": 275,
+    "name": "파르메산치즈",
+    "icon_id": "parmesan",
+    "match": "direct"
+  },
+  {
+    "food_id": 276,
+    "name": "크림치즈",
+    "icon_id": "cream-cheese",
+    "match": "direct"
+  },
+  {
+    "food_id": 277,
+    "name": "리코타치즈",
+    "icon_id": "ricotta",
+    "match": "direct"
+  },
+  {
+    "food_id": 278,
+    "name": "버터",
+    "icon_id": "butter",
+    "match": "direct"
+  },
+  {
+    "food_id": 279,
+    "name": "무염버터",
+    "icon_id": "butter",
+    "match": "related"
+  },
+  {
+    "food_id": 280,
+    "name": "가염버터",
+    "icon_id": "butter",
+    "match": "related"
+  },
+  {
+    "food_id": 281,
+    "name": "마가린",
+    "icon_id": "margarine",
+    "match": "direct"
+  },
+  {
+    "food_id": 282,
+    "name": "연유",
+    "icon_id": "sweetened-condensed-milk",
+    "match": "direct"
+  },
+  {
+    "food_id": 283,
+    "name": "소금",
+    "icon_id": "salt",
+    "match": "direct"
+  },
+  {
+    "food_id": 284,
+    "name": "굵은소금",
+    "icon_id": "salt",
+    "match": "related"
+  },
+  {
+    "food_id": 285,
+    "name": "꽃소금",
+    "icon_id": "salt",
+    "match": "related"
+  },
+  {
+    "food_id": 286,
+    "name": "천일염",
+    "icon_id": "sea-salt",
+    "match": "direct"
+  },
+  {
+    "food_id": 287,
+    "name": "후추",
+    "icon_id": "black-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 288,
+    "name": "흑후추",
+    "icon_id": "black-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 289,
+    "name": "백후추",
+    "icon_id": "white-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 290,
+    "name": "설탕",
+    "icon_id": "sugar",
+    "match": "direct"
+  },
+  {
+    "food_id": 291,
+    "name": "흑설탕",
+    "icon_id": "brown-sugar",
+    "match": "direct"
+  },
+  {
+    "food_id": 292,
+    "name": "황설탕",
+    "icon_id": "brown-sugar",
+    "match": "related"
+  },
+  {
+    "food_id": 293,
+    "name": "올리고당",
+    "icon_id": "syrup",
+    "match": "direct"
+  },
+  {
+    "food_id": 294,
+    "name": "물엿",
+    "icon_id": "syrup",
+    "match": "direct"
+  },
+  {
+    "food_id": 295,
+    "name": "꿀",
+    "icon_id": "honey",
+    "match": "direct"
+  },
+  {
+    "food_id": 296,
+    "name": "조청",
+    "icon_id": "syrup",
+    "match": "direct"
+  },
+  {
+    "food_id": 297,
+    "name": "식초",
+    "icon_id": "vinegars",
+    "match": "family"
+  },
+  {
+    "food_id": 298,
+    "name": "현미식초",
+    "icon_id": "rice-vinegar",
+    "match": "direct"
+  },
+  {
+    "food_id": 299,
+    "name": "사과식초",
+    "icon_id": "cider-vinegar",
+    "match": "direct"
+  },
+  {
+    "food_id": 300,
+    "name": "발사믹식초",
+    "icon_id": "balsamic-vinegar",
+    "match": "direct"
+  },
+  {
+    "food_id": 301,
+    "name": "간장",
+    "icon_id": "soy-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 302,
+    "name": "진간장",
+    "icon_id": "soy-sauce",
+    "match": "related"
+  },
+  {
+    "food_id": 303,
+    "name": "국간장",
+    "icon_id": "soy-sauce",
+    "match": "related"
+  },
+  {
+    "food_id": 304,
+    "name": "양조간장",
+    "icon_id": "soy-sauce",
+    "match": "related"
+  },
+  {
+    "food_id": 305,
+    "name": "된장",
+    "icon_id": "miso",
+    "match": "related"
+  },
+  {
+    "food_id": 306,
+    "name": "고추장",
+    "icon_id": "gochujang",
+    "match": "direct"
+  },
+  {
+    "food_id": 307,
+    "name": "쌈장",
+    "icon_id": "gochujang",
+    "match": "related"
+  },
+  {
+    "food_id": 308,
+    "name": "청국장",
+    "icon_id": "miso",
+    "match": "related"
+  },
+  {
+    "food_id": 309,
+    "name": "춘장",
+    "icon_id": "miso",
+    "match": "related"
+  },
+  {
+    "food_id": 310,
+    "name": "고춧가루",
+    "icon_id": "gochugaru",
+    "match": "direct"
+  },
+  {
+    "food_id": 311,
+    "name": "참기름",
+    "icon_id": "sesame-oil",
+    "match": "direct"
+  },
+  {
+    "food_id": 312,
+    "name": "들기름",
+    "icon_id": "oils-and-fats",
+    "match": "family"
+  },
+  {
+    "food_id": 313,
+    "name": "식용유",
+    "icon_id": "vegetable-oil",
+    "match": "direct"
+  },
+  {
+    "food_id": 314,
+    "name": "올리브유",
+    "icon_id": "olive-oil",
+    "match": "direct"
+  },
+  {
+    "food_id": 315,
+    "name": "카놀라유",
+    "icon_id": "vegetable-oil",
+    "match": "related"
+  },
+  {
+    "food_id": 316,
+    "name": "포도씨유",
+    "icon_id": "oils-and-fats",
+    "match": "family"
+  },
+  {
+    "food_id": 317,
+    "name": "참깨",
+    "icon_id": "sesame-seeds",
+    "match": "direct"
+  },
+  {
+    "food_id": 318,
+    "name": "통깨",
+    "icon_id": "sesame-seeds",
+    "match": "direct"
+  },
+  {
+    "food_id": 319,
+    "name": "깨소금",
+    "icon_id": "sesame-seeds",
+    "match": "related"
+  },
+  {
+    "food_id": 320,
+    "name": "들깨",
+    "icon_id": "nuts-and-seeds",
+    "match": "family"
+  },
+  {
+    "food_id": 321,
+    "name": "들깨가루",
+    "icon_id": "nuts-and-seeds",
+    "match": "family"
+  },
+  {
+    "food_id": 322,
+    "name": "땅콩",
+    "icon_id": "peanut",
+    "match": "direct"
+  },
+  {
+    "food_id": 323,
+    "name": "호두",
+    "icon_id": "walnut",
+    "match": "direct"
+  },
+  {
+    "food_id": 324,
+    "name": "아몬드",
+    "icon_id": "almond",
+    "match": "direct"
+  },
+  {
+    "food_id": 325,
+    "name": "잣",
+    "icon_id": "pine-nuts",
+    "match": "direct"
+  },
+  {
+    "food_id": 326,
+    "name": "캐슈너트",
+    "icon_id": "cashew-nut",
+    "match": "direct"
+  },
+  {
+    "food_id": 327,
+    "name": "피스타치오",
+    "icon_id": "pistachio",
+    "match": "direct"
+  },
+  {
+    "food_id": 328,
+    "name": "겨자",
+    "icon_id": "mustard",
+    "match": "direct"
+  },
+  {
+    "food_id": 329,
+    "name": "와사비",
+    "icon_id": "wasabi",
+    "match": "direct"
+  },
+  {
+    "food_id": 330,
+    "name": "마요네즈",
+    "icon_id": "mayonnaise",
+    "match": "direct"
+  },
+  {
+    "food_id": 331,
+    "name": "케첩",
+    "icon_id": "ketchup",
+    "match": "direct"
+  },
+  {
+    "food_id": 332,
+    "name": "굴소스",
+    "icon_id": "oyster-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 333,
+    "name": "돈가스소스",
+    "icon_id": "sauces",
+    "match": "family"
+  },
+  {
+    "food_id": 334,
+    "name": "칠리소스",
+    "icon_id": "sweet-chilli-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 335,
+    "name": "핫소스",
+    "icon_id": "hot-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 336,
+    "name": "토마토소스",
+    "icon_id": "tomato-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 337,
+    "name": "카레가루",
+    "icon_id": "curry-powder",
+    "match": "direct"
+  },
+  {
+    "food_id": 338,
+    "name": "카레",
+    "icon_id": "curry-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 339,
+    "name": "미림",
+    "icon_id": "mirin",
+    "match": "direct"
+  },
+  {
+    "food_id": 340,
+    "name": "맛술",
+    "icon_id": "mirin",
+    "match": "related"
+  },
+  {
+    "food_id": 341,
+    "name": "청주",
+    "icon_id": "drinks",
+    "match": "family"
+  },
+  {
+    "food_id": 342,
+    "name": "소주",
+    "icon_id": "drinks",
+    "match": "family"
+  },
+  {
+    "food_id": 343,
+    "name": "화이트와인",
+    "icon_id": "white-wine",
+    "match": "direct"
+  },
+  {
+    "food_id": 344,
+    "name": "레드와인",
+    "icon_id": "red-wine",
+    "match": "direct"
+  },
+  {
+    "food_id": 345,
+    "name": "맥주",
+    "icon_id": "beer",
+    "match": "direct"
+  },
+  {
+    "food_id": 346,
+    "name": "육수",
+    "icon_id": "stocks",
+    "match": "family"
+  },
+  {
+    "food_id": 347,
+    "name": "멸치육수",
+    "icon_id": "fish-stock",
+    "match": "direct"
+  },
+  {
+    "food_id": 348,
+    "name": "다시마육수",
+    "icon_id": "vegetable-stock",
+    "match": "related"
+  },
+  {
+    "food_id": 349,
+    "name": "채소육수",
+    "icon_id": "vegetable-stock",
+    "match": "direct"
+  },
+  {
+    "food_id": 350,
+    "name": "닭육수",
+    "icon_id": "chicken-stock",
+    "match": "direct"
+  },
+  {
+    "food_id": 351,
+    "name": "사골육수",
+    "icon_id": "beef-stock",
+    "match": "related"
+  },
+  {
+    "food_id": 352,
+    "name": "물",
+    "icon_id": "water",
+    "match": "direct"
+  },
+  {
+    "food_id": 353,
+    "name": "얼음",
+    "icon_id": "ice-cube",
+    "match": "direct"
+  },
+  {
+    "food_id": 354,
+    "name": "레몬즙",
+    "icon_id": "lemon-juice",
+    "match": "direct"
+  },
+  {
+    "food_id": 355,
+    "name": "유자청",
+    "icon_id": "marmalade",
+    "match": "related"
+  },
+  {
+    "food_id": 356,
+    "name": "매실청",
+    "icon_id": "syrup",
+    "match": "direct"
+  },
+  {
+    "food_id": 357,
+    "name": "오레가노",
+    "icon_id": "oregano",
+    "match": "direct"
+  },
+  {
+    "food_id": 358,
+    "name": "바질",
+    "icon_id": "basil",
+    "match": "direct"
+  },
+  {
+    "food_id": 359,
+    "name": "로즈마리",
+    "icon_id": "rosemary",
+    "match": "direct"
+  },
+  {
+    "food_id": 360,
+    "name": "타임",
+    "icon_id": "thyme",
+    "match": "direct"
+  },
+  {
+    "food_id": 361,
+    "name": "파슬리",
+    "icon_id": "parsley",
+    "match": "direct"
+  },
+  {
+    "food_id": 362,
+    "name": "계피",
+    "icon_id": "cinnamon",
+    "match": "direct"
+  },
+  {
+    "food_id": 363,
+    "name": "계핏가루",
+    "icon_id": "ground-cinnamon",
+    "match": "direct"
+  },
+  {
+    "food_id": 364,
+    "name": "월계수잎",
+    "icon_id": "bay-leaf",
+    "match": "direct"
+  },
+  {
+    "food_id": 365,
+    "name": "커민",
+    "icon_id": "cumin",
+    "match": "direct"
+  },
+  {
+    "food_id": 366,
+    "name": "카카오가루",
+    "icon_id": "cocoa-powder",
+    "match": "direct"
+  },
+  {
+    "food_id": 367,
+    "name": "초콜릿",
+    "icon_id": "chocolate",
+    "match": "direct"
+  },
+  {
+    "food_id": 368,
+    "name": "코코아가루",
+    "icon_id": "cocoa-powder",
+    "match": "direct"
+  },
+  {
+    "food_id": 369,
+    "name": "베이킹파우더",
+    "icon_id": "baking-powder",
+    "match": "direct"
+  },
+  {
+    "food_id": 370,
+    "name": "베이킹소다",
+    "icon_id": "baking-soda",
+    "match": "direct"
+  },
+  {
+    "food_id": 371,
+    "name": "이스트",
+    "icon_id": "yeast",
+    "match": "direct"
+  },
+  {
+    "food_id": 372,
+    "name": "젤라틴",
+    "icon_id": "powdered-gelatin",
+    "match": "direct"
+  },
+  {
+    "food_id": 373,
+    "name": "배추김치",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 374,
+    "name": "김치",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 375,
+    "name": "묵은지",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 376,
+    "name": "깍두기",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 377,
+    "name": "총각김치",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 378,
+    "name": "파김치",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 379,
+    "name": "열무김치",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 380,
+    "name": "백김치",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 381,
+    "name": "오이소박이",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 382,
+    "name": "동치미",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 383,
+    "name": "단무지",
+    "icon_id": "radish",
+    "match": "related"
+  },
+  {
+    "food_id": 384,
+    "name": "피클",
+    "icon_id": "gherkin",
+    "match": "direct"
+  },
+  {
+    "food_id": 385,
+    "name": "올리브",
+    "icon_id": "olive",
+    "match": "direct"
+  },
+  {
+    "food_id": 386,
+    "name": "장아찌",
+    "icon_id": "condiments",
+    "match": "family"
+  },
+  {
+    "food_id": 387,
+    "name": "고추장아찌",
+    "icon_id": "condiments",
+    "match": "family"
+  },
+  {
+    "food_id": 388,
+    "name": "오이지",
+    "icon_id": "gherkin",
+    "match": "related"
+  },
+  {
+    "food_id": 389,
+    "name": "쌈무",
+    "icon_id": "radish",
+    "match": "related"
+  },
+  {
+    "food_id": 390,
+    "name": "무말랭이",
+    "icon_id": "radish",
+    "match": "related"
+  },
+  {
+    "food_id": 391,
+    "name": "김치국물",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 392,
+    "name": "김치찌개용 김치",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 393,
+    "name": "저염간장",
+    "icon_id": "soy-sauce",
+    "match": "related"
+  },
+  {
+    "food_id": 394,
+    "name": "파",
+    "icon_id": "spring-onion",
+    "match": "direct"
+  },
+  {
+    "food_id": 395,
+    "name": "통후추",
+    "icon_id": "peppercorn",
+    "match": "direct"
+  },
+  {
+    "food_id": 396,
+    "name": "청피망",
+    "icon_id": "green-bell-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 397,
+    "name": "홍피망",
+    "icon_id": "bell-pepper",
+    "match": "related"
+  },
+  {
+    "food_id": 398,
+    "name": "맛간장",
+    "icon_id": "soy-sauce",
+    "match": "related"
+  },
+  {
+    "food_id": 399,
+    "name": "매실액",
+    "icon_id": "syrup",
+    "match": "direct"
+  },
+  {
+    "food_id": 400,
+    "name": "파슬리가루",
+    "icon_id": "parsley",
+    "match": "related"
+  },
+  {
+    "food_id": 401,
+    "name": "검은깨",
+    "icon_id": "sesame-seeds",
+    "match": "related"
+  },
+  {
+    "food_id": 402,
+    "name": "양상추",
+    "icon_id": "lettuce",
+    "match": "direct"
+  },
+  {
+    "food_id": 403,
+    "name": "생강즙",
+    "icon_id": "ginger",
+    "match": "related"
+  },
+  {
+    "food_id": 404,
+    "name": "정종",
+    "icon_id": "drinks",
+    "match": "family"
+  },
+  {
+    "food_id": 405,
+    "name": "생강청",
+    "icon_id": "syrup",
+    "match": "direct"
+  },
+  {
+    "food_id": 406,
+    "name": "어린잎채소",
+    "icon_id": "mixed-salad-leaves",
+    "match": "direct"
+  },
+  {
+    "food_id": 407,
+    "name": "무순",
+    "icon_id": "sprouts",
+    "match": "direct"
+  },
+  {
+    "food_id": 408,
+    "name": "밤",
+    "icon_id": "chestnut",
+    "match": "direct"
+  },
+  {
+    "food_id": 409,
+    "name": "함초소금",
+    "icon_id": "sea-salt",
+    "match": "related"
+  },
+  {
+    "food_id": 410,
+    "name": "저염된장",
+    "icon_id": "miso",
+    "match": "related"
+  },
+  {
+    "food_id": 411,
+    "name": "크랜베리",
+    "icon_id": "cranberry",
+    "match": "direct"
+  },
+  {
+    "food_id": 412,
+    "name": "치커리",
+    "icon_id": "chicory",
+    "match": "direct"
+  },
+  {
+    "food_id": 413,
+    "name": "인삼",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 414,
+    "name": "마늘기름",
+    "icon_id": "garlic-oil",
+    "match": "direct"
+  },
+  {
+    "food_id": 415,
+    "name": "영양부추",
+    "icon_id": "chives",
+    "match": "related"
+  },
+  {
+    "food_id": 416,
+    "name": "볶은소금",
+    "icon_id": "salt",
+    "match": "related"
+  },
+  {
+    "food_id": 417,
+    "name": "계란흰자",
+    "icon_id": "egg-white",
+    "match": "direct"
+  },
+  {
+    "food_id": 418,
+    "name": "계란노른자",
+    "icon_id": "egg-yolk",
+    "match": "direct"
+  },
+  {
+    "food_id": 419,
+    "name": "견과류",
+    "icon_id": "mixed-nuts",
+    "match": "direct"
+  },
+  {
+    "food_id": 420,
+    "name": "물전분",
+    "icon_id": "cornstarch",
+    "match": "related"
+  },
+  {
+    "food_id": 421,
+    "name": "함초",
+    "icon_id": "samphire",
+    "match": "related"
+  },
+  {
+    "food_id": 422,
+    "name": "닭고기살",
+    "icon_id": "chicken",
+    "match": "direct"
+  },
+  {
+    "food_id": 423,
+    "name": "관자",
+    "icon_id": "scallop",
+    "match": "direct"
+  },
+  {
+    "food_id": 424,
+    "name": "판젤라틴",
+    "icon_id": "gelatin-sheets",
+    "match": "direct"
+  },
+  {
+    "food_id": 425,
+    "name": "아몬드가루",
+    "icon_id": "almond-flour",
+    "match": "direct"
+  },
+  {
+    "food_id": 426,
+    "name": "레몬주스",
+    "icon_id": "lemon-juice",
+    "match": "direct"
+  },
+  {
+    "food_id": 427,
+    "name": "머스터드",
+    "icon_id": "mustard",
+    "match": "direct"
+  },
+  {
+    "food_id": 428,
+    "name": "라이스페이퍼",
+    "icon_id": "rice-paper",
+    "match": "direct"
+  },
+  {
+    "food_id": 429,
+    "name": "고추기름",
+    "icon_id": "chili-oil",
+    "match": "direct"
+  },
+  {
+    "food_id": 430,
+    "name": "새우살",
+    "icon_id": "prawn",
+    "match": "direct"
+  },
+  {
+    "food_id": 431,
+    "name": "깨",
+    "icon_id": "sesame-seeds",
+    "match": "direct"
+  },
+  {
+    "food_id": 432,
+    "name": "현미유",
+    "icon_id": "oils-and-fats",
+    "match": "family"
+  },
+  {
+    "food_id": 433,
+    "name": "콩가루",
+    "icon_id": "flour",
+    "match": "related"
+  },
+  {
+    "food_id": 434,
+    "name": "탄산수",
+    "icon_id": "soda",
+    "match": "related"
+  },
+  {
+    "food_id": 435,
+    "name": "새싹채소",
+    "icon_id": "sprouts",
+    "match": "direct"
+  },
+  {
+    "food_id": 436,
+    "name": "가다랑어포",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 437,
+    "name": "오렌지주스",
+    "icon_id": "orange-juice",
+    "match": "direct"
+  },
+  {
+    "food_id": 438,
+    "name": "노랑파프리카",
+    "icon_id": "yellow-bell-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 439,
+    "name": "빨강파프리카",
+    "icon_id": "bell-pepper",
+    "match": "related"
+  },
+  {
+    "food_id": 440,
+    "name": "주황파프리카",
+    "icon_id": "bell-pepper",
+    "match": "related"
+  },
+  {
+    "food_id": 441,
+    "name": "초록파프리카",
+    "icon_id": "green-bell-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 442,
+    "name": "수삼",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 443,
+    "name": "알배추",
+    "icon_id": "chinese-cabbage",
+    "match": "related"
+  },
+  {
+    "food_id": 444,
+    "name": "미숫가루",
+    "icon_id": "grains",
+    "match": "family"
+  },
+  {
+    "food_id": 445,
+    "name": "쌀가루",
+    "icon_id": "flour",
+    "match": "related"
+  },
+  {
+    "food_id": 446,
+    "name": "호박씨",
+    "icon_id": "pumpkin-seed",
+    "match": "direct"
+  },
+  {
+    "food_id": 447,
+    "name": "발사믹소스",
+    "icon_id": "balsamic-glaze",
+    "match": "direct"
+  },
+  {
+    "food_id": 448,
+    "name": "강황가루",
+    "icon_id": "turmeric",
+    "match": "direct"
+  },
+  {
+    "food_id": 449,
+    "name": "연겨자",
+    "icon_id": "mustard",
+    "match": "direct"
+  },
+  {
+    "food_id": 450,
+    "name": "더덕",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 451,
+    "name": "토마토페이스트",
+    "icon_id": "tomato-paste",
+    "match": "direct"
+  },
+  {
+    "food_id": 452,
+    "name": "포도주스",
+    "icon_id": "fruit-juice",
+    "match": "direct"
+  },
+  {
+    "food_id": 453,
+    "name": "알룰로스",
+    "icon_id": "sweetener",
+    "match": "direct"
+  },
+  {
+    "food_id": 454,
+    "name": "식용꽃",
+    "icon_id": "herbs",
+    "match": "family"
+  },
+  {
+    "food_id": 455,
+    "name": "오미자",
+    "icon_id": "fruits",
+    "match": "family"
+  },
+  {
+    "food_id": 456,
+    "name": "백년초가루",
+    "icon_id": "flavouring",
+    "match": "direct"
+  },
+  {
+    "food_id": 457,
+    "name": "사워크림",
+    "icon_id": "sour-cream",
+    "match": "direct"
+  },
+  {
+    "food_id": 458,
+    "name": "아몬드슬라이스",
+    "icon_id": "flaked-almonds",
+    "match": "direct"
+  },
+  {
+    "food_id": 459,
+    "name": "은행",
+    "icon_id": "nuts-and-seeds",
+    "match": "family"
+  },
+  {
+    "food_id": 460,
+    "name": "땅콩버터",
+    "icon_id": "peanut-butter",
+    "match": "direct"
+  },
+  {
+    "food_id": 461,
+    "name": "날콩가루",
+    "icon_id": "flour",
+    "match": "related"
+  },
+  {
+    "food_id": 462,
+    "name": "모시조개",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 463,
+    "name": "실곤약",
+    "icon_id": "noodles",
+    "match": "family"
+  },
+  {
+    "food_id": 464,
+    "name": "겨자가루",
+    "icon_id": "mustard-seed",
+    "match": "related"
+  },
+  {
+    "food_id": 465,
+    "name": "호박잎",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 466,
+    "name": "어간장",
+    "icon_id": "fish-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 467,
+    "name": "고운 고춧가루",
+    "icon_id": "gochugaru",
+    "match": "direct"
+  },
+  {
+    "food_id": 468,
+    "name": "파프리카가루",
+    "icon_id": "paprika",
+    "match": "direct"
+  },
+  {
+    "food_id": 469,
+    "name": "청국장가루",
+    "icon_id": "miso",
+    "match": "related"
+  },
+  {
+    "food_id": 470,
+    "name": "애플민트",
+    "icon_id": "mint",
+    "match": "direct"
+  },
+  {
+    "food_id": 471,
+    "name": "콩기름",
+    "icon_id": "vegetable-oil",
+    "match": "direct"
+  },
+  {
+    "food_id": 472,
+    "name": "계란물",
+    "icon_id": "eggs",
+    "match": "related"
+  },
+  {
+    "food_id": 473,
+    "name": "삼색파프리카",
+    "icon_id": "bell-pepper",
+    "match": "direct"
+  },
+  {
+    "food_id": 474,
+    "name": "애느타리버섯",
+    "icon_id": "oyster-mushroom",
+    "match": "related"
+  },
+  {
+    "food_id": 475,
+    "name": "호박",
+    "icon_id": "pumpkin",
+    "match": "direct"
+  },
+  {
+    "food_id": 476,
+    "name": "저염소금",
+    "icon_id": "salt",
+    "match": "related"
+  },
+  {
+    "food_id": 477,
+    "name": "자색고구마",
+    "icon_id": "sweet-potato",
+    "match": "related"
+  },
+  {
+    "food_id": 478,
+    "name": "멥쌀",
+    "icon_id": "rice",
+    "match": "direct"
+  },
+  {
+    "food_id": 479,
+    "name": "치자가루",
+    "icon_id": "spices",
+    "match": "family"
+  },
+  {
+    "food_id": 480,
+    "name": "건미역",
+    "icon_id": "seaweed",
+    "match": "direct"
+  },
+  {
+    "food_id": 481,
+    "name": "액젓",
+    "icon_id": "fish-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 482,
+    "name": "래디시",
+    "icon_id": "radish",
+    "match": "direct"
+  },
+  {
+    "food_id": 483,
+    "name": "배즙",
+    "icon_id": "fruit-juice",
+    "match": "direct"
+  },
+  {
+    "food_id": 484,
+    "name": "홀토마토",
+    "icon_id": "tomato",
+    "match": "related"
+  },
+  {
+    "food_id": 485,
+    "name": "미니파프리카",
+    "icon_id": "bell-pepper",
+    "match": "related"
+  },
+  {
+    "food_id": 486,
+    "name": "귀리밥",
+    "icon_id": "oats",
+    "match": "related"
+  },
+  {
+    "food_id": 487,
+    "name": "치즈가루",
+    "icon_id": "cheeses",
+    "match": "related"
+  },
+  {
+    "food_id": 488,
+    "name": "버섯마늘소금",
+    "icon_id": "salt",
+    "match": "related"
+  },
+  {
+    "food_id": 489,
+    "name": "누룽지",
+    "icon_id": "rice",
+    "match": "related"
+  },
+  {
+    "food_id": 490,
+    "name": "와인",
+    "icon_id": "wine",
+    "match": "direct"
+  },
+  {
+    "food_id": 491,
+    "name": "함초가루",
+    "icon_id": "samphire",
+    "match": "related"
+  },
+  {
+    "food_id": 492,
+    "name": "콜라비",
+    "icon_id": "kohlrabi",
+    "match": "direct"
+  },
+  {
+    "food_id": 493,
+    "name": "저염버터",
+    "icon_id": "butter",
+    "match": "related"
+  },
+  {
+    "food_id": 494,
+    "name": "바질가루",
+    "icon_id": "dried-basil",
+    "match": "direct"
+  },
+  {
+    "food_id": 495,
+    "name": "홍초",
+    "icon_id": "vinegars",
+    "match": "family"
+  },
+  {
+    "food_id": 496,
+    "name": "치자",
+    "icon_id": "spices",
+    "match": "family"
+  },
+  {
+    "food_id": 497,
+    "name": "날치알",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 498,
+    "name": "딸기잼",
+    "icon_id": "strawberry-jam",
+    "match": "direct"
+  },
+  {
+    "food_id": 499,
+    "name": "바지락살",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 500,
+    "name": "건고추",
+    "icon_id": "chili-pepper",
+    "match": "related"
+  },
+  {
+    "food_id": 501,
+    "name": "녹차가루",
+    "icon_id": "matcha",
+    "match": "direct"
+  },
+  {
+    "food_id": 502,
+    "name": "백미",
+    "icon_id": "rice",
+    "match": "direct"
+  },
+  {
+    "food_id": 503,
+    "name": "피클링스파이스",
+    "icon_id": "spice-blends",
+    "match": "family"
+  },
+  {
+    "food_id": 504,
+    "name": "호상요구르트",
+    "icon_id": "yogurt",
+    "match": "direct"
+  },
+  {
+    "food_id": 505,
+    "name": "젓갈",
+    "icon_id": "condiments",
+    "match": "family"
+  },
+  {
+    "food_id": 506,
+    "name": "사과주스",
+    "icon_id": "apple-juice",
+    "match": "direct"
+  },
+  {
+    "food_id": 507,
+    "name": "생강가루",
+    "icon_id": "ground-ginger",
+    "match": "direct"
+  },
+  {
+    "food_id": 508,
+    "name": "마늘가루",
+    "icon_id": "garlic-powder",
+    "match": "direct"
+  },
+  {
+    "food_id": 509,
+    "name": "양파즙",
+    "icon_id": "onion",
+    "match": "related"
+  },
+  {
+    "food_id": 510,
+    "name": "민트",
+    "icon_id": "mint",
+    "match": "direct"
+  },
+  {
+    "food_id": 511,
+    "name": "토마토콩카세",
+    "icon_id": "chopped-tomatoes",
+    "match": "direct"
+  },
+  {
+    "food_id": 512,
+    "name": "강낭콩",
+    "icon_id": "red-kidney-bean",
+    "match": "direct"
+  },
+  {
+    "food_id": 513,
+    "name": "해바라기씨",
+    "icon_id": "sunflower-seeds",
+    "match": "direct"
+  },
+  {
+    "food_id": 514,
+    "name": "쌀뜨물",
+    "icon_id": "rice",
+    "match": "related"
+  },
+  {
+    "food_id": 515,
+    "name": "조랭이떡",
+    "icon_id": "korean-rice-cake",
+    "match": "related"
+  },
+  {
+    "food_id": 516,
+    "name": "저염국간장",
+    "icon_id": "soy-sauce",
+    "match": "related"
+  },
+  {
+    "food_id": 517,
+    "name": "백일송이버섯",
+    "icon_id": "mushrooms",
+    "match": "family"
+  },
+  {
+    "food_id": 518,
+    "name": "코코넛밀크",
+    "icon_id": "coconut-milk",
+    "match": "direct"
+  },
+  {
+    "food_id": 519,
+    "name": "굵은 고춧가루",
+    "icon_id": "gochugaru",
+    "match": "direct"
+  },
+  {
+    "food_id": 520,
+    "name": "정향",
+    "icon_id": "clove",
+    "match": "direct"
+  },
+  {
+    "food_id": 521,
+    "name": "주키니호박",
+    "icon_id": "courgette",
+    "match": "direct"
+  },
+  {
+    "food_id": 522,
+    "name": "볶은현미",
+    "icon_id": "brown-rice",
+    "match": "related"
+  },
+  {
+    "food_id": 523,
+    "name": "고추냉이",
+    "icon_id": "wasabi",
+    "match": "direct"
+  },
+  {
+    "food_id": 524,
+    "name": "한천",
+    "icon_id": "baking",
+    "match": "family"
+  },
+  {
+    "food_id": 525,
+    "name": "슬라이스햄",
+    "icon_id": "ham",
+    "match": "related"
+  },
+  {
+    "food_id": 526,
+    "name": "라즈베리",
+    "icon_id": "raspberry",
+    "match": "direct"
+  },
+  {
+    "food_id": 527,
+    "name": "표고버섯가루",
+    "icon_id": "shiitake-mushroom",
+    "match": "related"
+  },
+  {
+    "food_id": 528,
+    "name": "고구마순",
+    "icon_id": "leafy-greens",
+    "match": "family"
+  },
+  {
+    "food_id": 529,
+    "name": "소라살",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 530,
+    "name": "저지방우유",
+    "icon_id": "milk",
+    "match": "direct"
+  },
+  {
+    "food_id": 531,
+    "name": "라임주스",
+    "icon_id": "lime-juice",
+    "match": "direct"
+  },
+  {
+    "food_id": 532,
+    "name": "막걸리",
+    "icon_id": "drinks",
+    "match": "family"
+  },
+  {
+    "food_id": 533,
+    "name": "카스텔라",
+    "icon_id": "cake",
+    "match": "related"
+  },
+  {
+    "food_id": 534,
+    "name": "레몬제스트",
+    "icon_id": "lemon-zest",
+    "match": "direct"
+  },
+  {
+    "food_id": 535,
+    "name": "블랙올리브",
+    "icon_id": "black-olive",
+    "match": "direct"
+  },
+  {
+    "food_id": 536,
+    "name": "미소된장",
+    "icon_id": "miso",
+    "match": "direct"
+  },
+  {
+    "food_id": 537,
+    "name": "통밀가루",
+    "icon_id": "whole-wheat-flour",
+    "match": "direct"
+  },
+  {
+    "food_id": 538,
+    "name": "드라이이스트",
+    "icon_id": "yeast",
+    "match": "direct"
+  },
+  {
+    "food_id": 539,
+    "name": "화이트 초콜릿",
+    "icon_id": "white-chocolate",
+    "match": "direct"
+  },
+  {
+    "food_id": 540,
+    "name": "헤이즐넛",
+    "icon_id": "hazelnut",
+    "match": "direct"
+  },
+  {
+    "food_id": 541,
+    "name": "달걀지단",
+    "icon_id": "eggs",
+    "match": "related"
+  },
+  {
+    "food_id": 542,
+    "name": "구운 김",
+    "icon_id": "seaweed",
+    "match": "direct"
+  },
+  {
+    "food_id": 543,
+    "name": "무염 치즈",
+    "icon_id": "cheeses",
+    "match": "family"
+  },
+  {
+    "food_id": 544,
+    "name": "훈제연어",
+    "icon_id": "smoked-salmon",
+    "match": "direct"
+  },
+  {
+    "food_id": 545,
+    "name": "데리야키소스",
+    "icon_id": "teriyaki-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 546,
+    "name": "도미",
+    "icon_id": "sea-bream",
+    "match": "direct"
+  },
+  {
+    "food_id": 547,
+    "name": "케이퍼",
+    "icon_id": "capers",
+    "match": "direct"
+  },
+  {
+    "food_id": 548,
+    "name": "석류즙",
+    "icon_id": "fruit-juice",
+    "match": "direct"
+  },
+  {
+    "food_id": 549,
+    "name": "석류주스",
+    "icon_id": "fruit-juice",
+    "match": "direct"
+  },
+  {
+    "food_id": 550,
+    "name": "새우젓국",
+    "icon_id": "fish-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 551,
+    "name": "천도복숭아",
+    "icon_id": "nectarine",
+    "match": "direct"
+  },
+  {
+    "food_id": 552,
+    "name": "패주",
+    "icon_id": "scallop",
+    "match": "direct"
+  },
+  {
+    "food_id": 553,
+    "name": "통조림 연어",
+    "icon_id": "salmon",
+    "match": "related"
+  },
+  {
+    "food_id": 554,
+    "name": "돼지고기 등갈비",
+    "icon_id": "baby-back-ribs",
+    "match": "direct"
+  },
+  {
+    "food_id": 555,
+    "name": "다진 땅콩",
+    "icon_id": "peanut",
+    "match": "related"
+  },
+  {
+    "food_id": 556,
+    "name": "호두가루",
+    "icon_id": "walnut",
+    "match": "related"
+  },
+  {
+    "food_id": 557,
+    "name": "저염치즈",
+    "icon_id": "cheeses",
+    "match": "family"
+  },
+  {
+    "food_id": 558,
+    "name": "포두부",
+    "icon_id": "tofu",
+    "match": "related"
+  },
+  {
+    "food_id": 559,
+    "name": "두부면",
+    "icon_id": "tofu",
+    "match": "related"
+  },
+  {
+    "food_id": 560,
+    "name": "양지육수",
+    "icon_id": "beef-stock",
+    "match": "direct"
+  },
+  {
+    "food_id": 561,
+    "name": "다진 파",
+    "icon_id": "spring-onion",
+    "match": "related"
+  },
+  {
+    "food_id": 562,
+    "name": "스테비아",
+    "icon_id": "sweetener",
+    "match": "direct"
+  },
+  {
+    "food_id": 563,
+    "name": "두반장",
+    "icon_id": "chili-paste",
+    "match": "related"
+  },
+  {
+    "food_id": 564,
+    "name": "미니 단호박",
+    "icon_id": "squash",
+    "match": "related"
+  },
+  {
+    "food_id": 565,
+    "name": "라임즙",
+    "icon_id": "lime-juice",
+    "match": "direct"
+  },
+  {
+    "food_id": 566,
+    "name": "돼지호박",
+    "icon_id": "courgette",
+    "match": "related"
+  },
+  {
+    "food_id": 567,
+    "name": "대구살",
+    "icon_id": "cod",
+    "match": "direct"
+  },
+  {
+    "food_id": 568,
+    "name": "동태포",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 569,
+    "name": "대하",
+    "icon_id": "prawn",
+    "match": "direct"
+  },
+  {
+    "food_id": 570,
+    "name": "닭봉",
+    "icon_id": "chicken-wing",
+    "match": "related"
+  },
+  {
+    "food_id": 571,
+    "name": "삶은 계란",
+    "icon_id": "hard-boiled-egg",
+    "match": "direct"
+  },
+  {
+    "food_id": 572,
+    "name": "차돌박이",
+    "icon_id": "beef",
+    "match": "related"
+  },
+  {
+    "food_id": 573,
+    "name": "사과즙",
+    "icon_id": "apple-juice",
+    "match": "related"
+  },
+  {
+    "food_id": 574,
+    "name": "쑥",
+    "icon_id": "herbs",
+    "match": "family"
+  },
+  {
+    "food_id": 575,
+    "name": "미향",
+    "icon_id": "mirin",
+    "match": "related"
+  },
+  {
+    "food_id": 576,
+    "name": "홀그레인 머스터드",
+    "icon_id": "wholegrain-mustard",
+    "match": "direct"
+  },
+  {
+    "food_id": 577,
+    "name": "무가당 코코아가루",
+    "icon_id": "cocoa-powder",
+    "match": "direct"
+  },
+  {
+    "food_id": 578,
+    "name": "로메인",
+    "icon_id": "romaine-lettuce",
+    "match": "direct"
+  },
+  {
+    "food_id": 579,
+    "name": "슈레드 모차렐라치즈",
+    "icon_id": "mozzarella",
+    "match": "related"
+  },
+  {
+    "food_id": 580,
+    "name": "게살",
+    "icon_id": "crab",
+    "match": "direct"
+  },
+  {
+    "food_id": 581,
+    "name": "생표고버섯",
+    "icon_id": "shiitake-mushroom",
+    "match": "direct"
+  },
+  {
+    "food_id": 582,
+    "name": "건오레가노",
+    "icon_id": "oregano",
+    "match": "related"
+  },
+  {
+    "food_id": 583,
+    "name": "춘권피",
+    "icon_id": "filo-pastry",
+    "match": "related"
+  },
+  {
+    "food_id": 584,
+    "name": "도미살",
+    "icon_id": "sea-bream",
+    "match": "direct"
+  },
+  {
+    "food_id": 585,
+    "name": "메밀가루",
+    "icon_id": "buckwheat-flour",
+    "match": "direct"
+  },
+  {
+    "food_id": 586,
+    "name": "차이브",
+    "icon_id": "chives",
+    "match": "direct"
+  },
+  {
+    "food_id": 587,
+    "name": "치즈슬라이스",
+    "icon_id": "cheeses",
+    "match": "family"
+  },
+  {
+    "food_id": 588,
+    "name": "서리태",
+    "icon_id": "black-bean",
+    "match": "direct"
+  },
+  {
+    "food_id": 589,
+    "name": "레드렌틸콩",
+    "icon_id": "red-lentil",
+    "match": "direct"
+  },
+  {
+    "food_id": 590,
+    "name": "요리당",
+    "icon_id": "syrup",
+    "match": "direct"
+  },
+  {
+    "food_id": 591,
+    "name": "북어채",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 592,
+    "name": "황금팽이버섯",
+    "icon_id": "mushrooms",
+    "match": "family"
+  },
+  {
+    "food_id": 593,
+    "name": "황태채",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 594,
+    "name": "훈제오리 가슴살",
+    "icon_id": "duck-breast",
+    "match": "related"
+  },
+  {
+    "food_id": 595,
+    "name": "해초",
+    "icon_id": "seaweed",
+    "match": "direct"
+  },
+  {
+    "food_id": 596,
+    "name": "산마",
+    "icon_id": "vegetables",
+    "match": "family"
+  },
+  {
+    "food_id": 597,
+    "name": "통조림 햄",
+    "icon_id": "ham",
+    "match": "related"
+  },
+  {
+    "food_id": 598,
+    "name": "오이고추",
+    "icon_id": "green-chilli",
+    "match": "related"
+  },
+  {
+    "food_id": 599,
+    "name": "닭뼈",
+    "icon_id": "poultry",
+    "match": "family"
+  },
+  {
+    "food_id": 600,
+    "name": "새우가루",
+    "icon_id": "prawn",
+    "match": "related"
+  },
+  {
+    "food_id": 601,
+    "name": "콩고기",
+    "icon_id": "meat-substitute",
+    "match": "direct"
+  },
+  {
+    "food_id": 602,
+    "name": "황태포",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 603,
+    "name": "포항초",
+    "icon_id": "spinach",
+    "match": "direct"
+  },
+  {
+    "food_id": 604,
+    "name": "찐 고구마",
+    "icon_id": "sweet-potato",
+    "match": "related"
+  },
+  {
+    "food_id": 605,
+    "name": "연두부면",
+    "icon_id": "tofu",
+    "match": "related"
+  },
+  {
+    "food_id": 606,
+    "name": "가자미살",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 607,
+    "name": "식물성기름",
+    "icon_id": "vegetable-oil",
+    "match": "direct"
+  },
+  {
+    "food_id": 608,
+    "name": "실고추",
+    "icon_id": "chili-flakes",
+    "match": "related"
+  },
+  {
+    "food_id": 609,
+    "name": "다시물",
+    "icon_id": "stocks",
+    "match": "family"
+  },
+  {
+    "food_id": 610,
+    "name": "조미술",
+    "icon_id": "mirin",
+    "match": "related"
+  },
+  {
+    "food_id": 611,
+    "name": "갑오징어",
+    "icon_id": "squid",
+    "match": "related"
+  },
+  {
+    "food_id": 612,
+    "name": "멸치젓",
+    "icon_id": "anchovy",
+    "match": "related"
+  },
+  {
+    "food_id": 613,
+    "name": "사골",
+    "icon_id": "beef",
+    "match": "related"
+  },
+  {
+    "food_id": 614,
+    "name": "석이버섯",
+    "icon_id": "mushrooms",
+    "match": "family"
+  },
+  {
+    "food_id": 615,
+    "name": "메주콩",
+    "icon_id": "soybean",
+    "match": "direct"
+  },
+  {
+    "food_id": 616,
+    "name": "찬밥",
+    "icon_id": "rice",
+    "match": "related"
+  },
+  {
+    "food_id": 617,
+    "name": "신김치",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 618,
+    "name": "옥수수통조림",
+    "icon_id": "sweetcorn",
+    "match": "direct"
+  },
+  {
+    "food_id": 619,
+    "name": "냉면면",
+    "icon_id": "noodles",
+    "match": "family"
+  },
+  {
+    "food_id": 620,
+    "name": "해파리",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 621,
+    "name": "우거지",
+    "icon_id": "chinese-cabbage",
+    "match": "related"
+  },
+  {
+    "food_id": 622,
+    "name": "미더덕",
+    "icon_id": "seafood",
+    "match": "family"
+  },
+  {
+    "food_id": 623,
+    "name": "통계피",
+    "icon_id": "cinnamon",
+    "match": "direct"
+  },
+  {
+    "food_id": 624,
+    "name": "우스터소스",
+    "icon_id": "worcestershire-sauce",
+    "match": "direct"
+  },
+  {
+    "food_id": 625,
+    "name": "동치미국물",
+    "icon_id": "vegan-kimchi",
+    "match": "related"
+  },
+  {
+    "food_id": 626,
+    "name": "쇠고기육수",
+    "icon_id": "beef-stock",
+    "match": "direct"
+  },
+  {
+    "food_id": 627,
+    "name": "동치미무",
+    "icon_id": "radish",
+    "match": "related"
+  },
+  {
+    "food_id": 628,
+    "name": "생태",
+    "icon_id": "fish",
+    "match": "family"
+  },
+  {
+    "food_id": 629,
+    "name": "꼴뚜기",
+    "icon_id": "squid",
+    "match": "related"
+  },
+  {
+    "food_id": 630,
+    "name": "트레비소",
+    "icon_id": "radicchio",
+    "match": "direct"
+  }
+]

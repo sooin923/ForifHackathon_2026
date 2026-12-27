@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Modal, Text, View } from 'react-native';
 import { Action, Field, Heading, Screen, Status, ui } from '@/components/primitives';
 import { RecipeContent, RecipeListEntry } from '@/components/recipe-content';
+import { IngredientIcon } from '@/components/ingredient-icon';
 import { api, errorMessage, recipeSource, type Recipe, type RecipeDraft, type RecipeSummary } from '@/lib/api';
 
 type Filter = 'all' | 'public' | 'user';
@@ -132,6 +133,7 @@ export default function RecipesScreen() {
           <Field value={draft.title} onChangeText={title => edit({ ...draft, title })} editable={!busy}/>
           <Heading>재료</Heading>
           {draft.ingredients.map((ingredient, index) => <View key={index} style={ui.row}>
+            {ingredient.name.trim() ? <IngredientIcon foodId={ingredient.food_id} name={ingredient.name} size={32} /> : null}
             <Field style={{ flex: 1 }} placeholder="재료명" value={ingredient.name} editable={!busy} onChangeText={name => edit({ ...draft, ingredients: draft.ingredients.map((i, j) => j === index ? { ...i, name, food_id: null } : i) }, true)} />
             <Field style={{ flex: 1 }} placeholder="분량" value={ingredient.amount ?? ''} editable={!busy} onChangeText={amount => edit({ ...draft, ingredients: draft.ingredients.map((i, j) => j === index ? { ...i, amount } : i) }, true)} />
             <Action label="삭제" disabled={busy} onPress={() => edit({ ...draft, ingredients: draft.ingredients.filter((_, j) => j !== index) }, true)} />
