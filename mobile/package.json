@@ -40,6 +40,7 @@
     "lint": "expo lint",
     "sync-catalog": "node ./scripts/sync-catalog.js",
     "test:cooking": "node --experimental-strip-types --test ./scripts/test-cooking.mjs",
+    "test:draft-saver": "node --experimental-strip-types --test ./scripts/test-draft-saver.mjs",
     "sync-ingredient-icons": "node ./scripts/sync-ingredient-icons.mjs",
     "test:ingredient-icons": "node --experimental-strip-types --test ./scripts/test-ingredient-icons.mjs"
   },

@@ -1,5 +1,5 @@
 from sqlalchemy import (Column, Integer, Text, ForeignKey, ForeignKeyConstraint,
-                        PrimaryKeyConstraint, CheckConstraint, text)
+                        PrimaryKeyConstraint, CheckConstraint, func, text)
 from db import Base
 
 
@@ -39,6 +39,22 @@ class Recipe(Base):
     source_url = Column(Text)
     image_url = Column(Text)
     created_at = Column(Text, server_default=text("CURRENT_TIMESTAMP"))
+
+
+class Analysis(Base):
+    """뒤에서 돌리는 AI 분석 작업. 레시피로 저장하면 지운다."""
+    __tablename__ = "analyses"
+    id = Column(Integer, primary_key=True)
+    text = Column(Text)             # text와 url 중 하나만 있다
+    url = Column(Text)
+    status = Column(Text, nullable=False)
+    error = Column(Text)            # failed일 때 이유
+    draft = Column(Text)            # ready일 때 레시피 JSON. 앱에서 고친 내용으로 덮어쓴다
+    created_at = Column(Text, server_default=func.current_timestamp())
+    __table_args__ = (
+        CheckConstraint("status IN ('running', 'ready', 'failed')"),
+        {"sqlite_autoincrement": True},  # 지운 작업의 번호를 다시 쓰면 늦게 끝난 결과가 새 작업에 들어간다
+    )
 
 
 class RecipeIngredient(Base):

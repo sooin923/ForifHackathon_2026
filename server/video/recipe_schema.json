@@ -26,14 +26,14 @@
       "description": "조리시간 (분), 명시 없으면 null",
       "minimum": 1
     },
-    "servings_raw": {
+    "cooking_time_raw": {
       "type": ["string", "null"],
       "description": "조리시간, 명시 없으면 null"
     },
     "difficulty": {
       "type": ["string", "null"],
-      "description": "난의도 (초보환영, 보통, 어려움), 명시 없으면 null",
-      "enum": ["초보환영, 보통, 어려움", null]
+      "description": "난이도 (초보환영, 보통, 어려움), 명시 없으면 null",
+      "enum": ["초보환영", "보통", "어려움", null]
     },
     "ingredients_raw": {
       "type": "string",
@@ -50,8 +50,8 @@
             "description": "재료 이름"
           },
           "amount": {
-            "type": "string",
-            "description": "재료 양"
+            "type": ["string", "null"],
+            "description": "재료 양, 명시 없으면 null"
           }
         },
         "required": ["name", "amount"]
@@ -65,7 +65,7 @@
         "properties": {
           "order_no": {
             "type": "integer",
-            "description": "단계 번쩨",
+            "description": "단계 번호",
             "minimum": 1
           },
           "description": {
@@ -75,10 +75,7 @@
         },
         "required": ["order_no", "description"]
       }
-    },
-    "schedule_steps": {
-
     }
   },
-  "required": ["title", "servings", "servings_raw", "cooking_time", "difficulty", "ingredients_raw", "ingredients", "steps", "schedule_steps"]
+  "required": ["title", "servings", "servings_raw", "cooking_time", "cooking_time_raw", "difficulty", "ingredients_raw", "ingredients", "steps"]
 }

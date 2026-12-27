@@ -4,7 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from db import SessionLocal, get_db
-from models import (Food, Recipe, RecipeIngredient, RecipeStep, ScheduleStep,
+from models import (Analysis, Food, Recipe, RecipeIngredient, RecipeStep, ScheduleStep,
                     StepDependency, Ingredient)
 from foods import find_food_id
 from recipe_rag.schedule_service import convert_recipe
@@ -57,6 +57,7 @@ class RecipeIn(BaseModel):
     source_url: Optional[str] = None
     image_url: Optional[str] = None
     schedule_steps: List[SchedIn] = []
+    analysis_id: Optional[int] = None  # 분석 결과를 저장하는 경우. 저장과 함께 그 분석을 지운다
 
 
 def _b(v):
@@ -172,6 +173,11 @@ def save_recipe(body: RecipeIn, background: BackgroundTasks, db: Session = Depen
     problems = _problems(db, body)
     if problems:
         raise HTTPException(422, "레시피를 저장할 수 없습니다\n" + "\n".join(problems))
+    if body.analysis_id is not None:
+        analysis = db.get(Analysis, body.analysis_id)
+        if not analysis:
+            raise HTTPException(409, "이미 저장했거나 삭제한 분석입니다")
+        db.delete(analysis)
     nums = [int(x[0][5:]) for x in db.query(Recipe.id).filter(Recipe.id.like("user\\_%", escape="\\"))
             if x[0][5:].isdigit()]
     rid = f"user_{max(nums, default=0) + 1}"

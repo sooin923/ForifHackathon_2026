@@ -42,6 +42,15 @@ CREATE TABLE recipes (
   image_url TEXT,
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE analyses (         -- 뒤에서 돌리는 AI 분석. 레시피로 저장하면 지운다
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  text TEXT,                    -- text와 url 중 하나만 있다
+  url TEXT,
+  status TEXT NOT NULL CHECK (status IN ('running', 'ready', 'failed')),
+  error TEXT,                   -- failed일 때 이유
+  draft TEXT,                   -- ready일 때 레시피 JSON. 앱에서 고친 내용으로 덮어쓴다
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE recipe_ingredients (
   id INTEGER PRIMARY KEY,
   recipe_id TEXT NOT NULL REFERENCES recipes(id),
@@ -146,6 +155,11 @@ CREATE TABLE step_dependencies (           -- 먼저 끝나야 하는 단계
 | `POST /recipes/search` | RAG 검색. 자연어 + 보유 재료로 추천 |
 | `GET /recipes/{id}` | 위 레시피 JSON + 재료마다 `in_fridge` |
 | `POST /recipes/analyze` | 글이나 영상 링크를 AI로 변환. 저장하지 않고 id 없는 레시피 JSON을 반환 |
+| `POST /analyses` | 위 분석을 서버 뒤에서 시작. 바로 응답하고 앱을 꺼도 계속한다 |
+| `GET /analyses`, `GET /analyses/{id}` | 분석 목록, 상세(`draft` 포함) |
+| `PUT /analyses/{id}/draft` | 고치던 내용 임시 저장 |
+| `POST /analyses/{id}/retry` | 실패한 분석 다시 시도 |
+| `DELETE /analyses/{id}` | 분석 삭제(진행 중이면 결과를 버린다) |
 | `POST /recipes` | 확인·수정한 레시피 저장. 저장 후 `add_recipe(recipe)`로 검색 색인에 추가 |
 | `POST /schedules` | 레시피들 + 화구 수 -> 순서표 (서버에서 계산하는 안) |
 
@@ -220,6 +234,17 @@ search(query="간단한 국물 요리", have=[12, 31, 45], max_minutes=20, top_k
 | 422 | 요청이 잘못됐거나 글에서 레시피를 찾지 못함 |
 | 502 | AI 호출이나 변환 실패. 다시 시도할 수 있다 |
 | 503 | 서버에서 영상 분석을 쓸 수 없음(패키지나 설정 문제) |
+
+앱은 응답을 기다리는 `/recipes/analyze` 대신 `/analyses`를 쓴다. `POST /analyses` 요청은 `/recipes/analyze`와 같고, 202와 함께 작업을 돌려준다.
+
+```json
+{"id": 1, "status": "running", "title": null, "preview": "면을 8분 삶고...", "error": null, "created_at": "2026-12-27 10:31:26"}
+```
+
+- `status`: `running`(분석 중) → `ready`(확인·수정 대기) 또는 `failed`(`error`에 이유). 앱은 `running`이 있는 동안 4초마다 목록을 다시 받는다.
+- `ready`가 되면 `GET /analyses/{id}`의 `draft`에 `/recipes/analyze` 응답과 같은 레시피 JSON이 들어 있다. `PUT /analyses/{id}/draft`에는 고친 레시피 JSON 전체를 보낸다. 제목이 비어 있는 등 덜 채운 내용도 받는다.
+- 저장할 때 `POST /recipes`에 `analysis_id`를 함께 보내면 저장과 동시에 그 분석을 지운다. 이미 저장했거나 지운 분석이면 409이고 저장하지 않는다.
+- 분석은 한꺼번에 2개까지 돌리고 나머지는 `running` 상태로 차례를 기다린다. 서버가 꺼지면 멈추며, 다시 켤 때 `failed`로 바뀐다.
 
 `POST /recipes`에 `steps`는 있고 `schedule_steps`가 비어 있으면(직접 입력했거나 조리 단계를 고친 경우) 서버가 저장을 먼저 끝내고, 응답을 보낸 뒤 순서표 단계를 만들어 넣는다. 끝나면 `GET /recipes`의 `has_schedule`이 true가 된다. 변환에 실패하거나 확인하지 못한 값이 있으면 false로 남는다.
 

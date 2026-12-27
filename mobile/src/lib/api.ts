@@ -21,6 +21,10 @@ export type RecipeDraft = {
   steps: RecipeStep[]; schedule_steps: ScheduleStep[];
 };
 export type Recipe = RecipeDraft & { id: string };
+export type Analysis = {
+  id: number; status: 'running' | 'ready' | 'failed'; title: string | null; preview: string;
+  error: string | null; created_at: string;
+};
 export type PrepItem = { recipe_id: string; step_no: number; description: string; minutes: number; needs_hands: boolean };
 export type ScheduleItem = { recipe_id: string; step_no: number; description: string; start: number; end: number; burner: number | null; needs_hands: boolean };
 export type Schedule = { total_minutes: number; prep: PrepItem[]; items: ScheduleItem[] };
@@ -68,8 +72,13 @@ export const api = {
   recipes: (q = '') => request<RecipeSummary[]>(`/recipes${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`),
   recipe: (id: string) => request<Recipe>(`/recipes/${encodeURIComponent(id)}`),
   search: (query: string, maxMinutes?: number) => request<RecipeSummary[]>('/recipes/search', 'POST', { query, max_minutes: maxMinutes ?? null, top_k: 20 }, 120000),
-  analyze: (mode: 'text' | 'url', input: string) => request<RecipeDraft>('/recipes/analyze', 'POST', { [mode]: input }, 180000),
-  saveRecipe: (recipe: RecipeDraft) => request<Recipe>('/recipes', 'POST', { ...recipe, source: 'user' }),
+  analyses: () => request<Analysis[]>('/analyses'),
+  analysis: (id: number) => request<Analysis & { draft: RecipeDraft | null }>(`/analyses/${id}`),
+  startAnalysis: (mode: 'text' | 'url', input: string) => request<Analysis>('/analyses', 'POST', { [mode]: input }),
+  retryAnalysis: (id: number) => request<Analysis>(`/analyses/${id}/retry`, 'POST'),
+  saveDraft: (id: number, draft: RecipeDraft) => request<void>(`/analyses/${id}/draft`, 'PUT', draft),
+  deleteAnalysis: (id: number) => request<void>(`/analyses/${id}`, 'DELETE'),
+  saveRecipe: (recipe: RecipeDraft, analysisId: number | null) => request<Recipe>('/recipes', 'POST', { ...recipe, source: 'user', analysis_id: analysisId }),
   schedule: (ids: string[], burners: number) => request<Schedule>('/schedules', 'POST', { recipe_ids: ids, burners }, 120000),
 };
 
