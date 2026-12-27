@@ -1,0 +1,6 @@
+.env
+*.db
+node_modules/
+.expo/
+__pycache__/
+.venv/
