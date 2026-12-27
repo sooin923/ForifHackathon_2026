@@ -35,7 +35,7 @@ def make_schedule(recipes, burners):
         raise ValueError(f"메뉴는 1~{MAX_RECIPES}개여야 합니다")
     if not 1 <= burners <= MAX_BURNERS:
         raise ValueError(f"화구 수는 1~{MAX_BURNERS}이어야 합니다")
-    problems = [p for recipe_id, steps in recipes.items() for p in _check(recipe_id, steps)]
+    problems = [p for recipe_id, steps in recipes.items() for p in check_steps(recipe_id, steps)]
     if problems:
         raise ScheduleError(problems)
 
@@ -65,31 +65,34 @@ def make_schedule(recipes, burners):
     return {"total_minutes": max((i["end"] for i in items), default=0), "prep": prep, "items": items}
 
 
-def _check(recipe_id, steps):
+def check_steps(recipe_id, steps, allow_missing=False):
+    """단계의 문제 목록. allow_missing이면 아직 모르는 값(null)은 문제로 보지 않는다(저장할 때)."""
     def problem(step_no, reason):
         return {"recipe_id": recipe_id, "step_no": step_no, "reason": reason}
 
     if not steps:
         return [problem(None, "schedule_steps가 비어 있습니다")]
     by_no = {s["step_no"]: s for s in steps}
+    if len(by_no) != len(steps):
+        return [problem(None, "step_no가 겹칩니다")]
     problems = []
     for s in steps:
         no = s["step_no"]
         missing = [f for f in REQUIRED_FIELDS if s[f] is None]
-        if missing:
+        if missing and not allow_missing:
             problems.append(problem(no, f"값이 없습니다: {', '.join(missing)}"))
             continue
-        if s["minutes"] < 1:
+        if s["minutes"] is not None and s["minutes"] < 1:
             problems.append(problem(no, "minutes는 1 이상이어야 합니다"))
         if any(d not in by_no for d in s["depends_on"]):
             problems.append(problem(no, "depends_on이 없는 단계를 가리킵니다"))
-        elif s["is_prep"] and (s["uses_burner"] or any(not by_no[d]["is_prep"] for d in s["depends_on"])):
+        elif s["is_prep"] and (s["uses_burner"] or any(by_no[d]["is_prep"] == 0 for d in s["depends_on"])):
             problems.append(problem(no, "is_prep 단계는 불을 쓰거나 조리 단계에 의존할 수 없습니다"))
         before = s["continuous_from"]
         if before is not None:
             b = by_no.get(before)
-            if (b is None or before not in s["depends_on"] or not b["uses_burner"]
-                    or not s["uses_burner"] or b["cookware"] != s["cookware"]):
+            if (b is None or before not in s["depends_on"] or b["uses_burner"] == 0
+                    or s["uses_burner"] == 0 or b["cookware"] != s["cookware"]):
                 problems.append(problem(
                     no, "continuous_from은 depends_on에 있고 같은 도구로 화구를 쓰는 단계여야 합니다"))
     if not problems and _in_dependency_order(steps) is None:

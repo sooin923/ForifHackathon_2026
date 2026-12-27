@@ -140,6 +140,7 @@ CREATE TABLE step_dependencies (           -- 먼저 끝나야 하는 단계
 | --- | --- |
 | `GET /ingredients` | 내 재료 목록 |
 | `POST /ingredients` | 재료 추가. 서버가 이름으로 food_id를 찾는다 |
+| `PATCH /ingredients/{id}` | 재료 수량 수정. 바뀐 재료를 돌려준다 |
 | `DELETE /ingredients/{id}` | 재료 삭제 |
 | `GET /recipes?q=파스타` | 레시피 목록, 제목 검색. 레시피마다 `has_schedule`(순서표를 만들 수 있는지) 포함 |
 | `POST /recipes/search` | RAG 검색. 자연어 + 보유 재료로 추천 |
@@ -152,6 +153,12 @@ CREATE TABLE step_dependencies (           -- 먼저 끝나야 하는 단계
 
 ```json
 {"name": "달걀", "amount": "10개"}
+```
+
+`PATCH /ingredients/{id}` 요청. `amount`가 null이거나 비어 있으면 수량을 지운다.
+
+```json
+{"amount": "3개"}
 ```
 
 `POST /recipes/search` 요청
@@ -183,6 +190,12 @@ search(query="간단한 국물 요리", have=[12, 31, 45], max_minutes=20, top_k
 ```
 
  `add_recipe`가 실패해도 레시피 저장은 유지한다.
+
+`POST /recipes`는 저장할 수 없는 레시피면 422 오류와 이유를 돌려주고 아무것도 저장하지 않는다. 제목·재료 이름이 비었을 때, `order_no`나 `step_no`가 겹칠 때, `depends_on`이 없는 단계를 가리키거나 앞뒤 관계가 맞물릴 때 등이다. `schedule_steps`의 null은 허용하며 `has_schedule`만 false가 된다.
+
+```json
+{"detail": "레시피를 저장할 수 없습니다\nschedule_steps 1단계: depends_on이 없는 단계를 가리킵니다"}
+```
 
 `GET /recipes/{id}`의 재료 부분
 

@@ -14,6 +14,10 @@ class IngredientIn(BaseModel):
     amount: Optional[str] = None
 
 
+class AmountIn(BaseModel):
+    amount: Optional[str]  # 필수. null이나 빈 값이면 수량을 지운다
+
+
 def _out(i: Ingredient):
     return {"id": i.id, "food_id": i.food_id, "name": i.name, "amount": i.amount}
 
@@ -30,6 +34,16 @@ def add_ingredient(body: IngredientIn, db: Session = Depends(get_db)):
         raise HTTPException(422, "name is empty")
     i = Ingredient(name=name, amount=body.amount, food_id=find_food_id(db, name))
     db.add(i)
+    db.commit()
+    return _out(i)
+
+
+@router.patch("/ingredients/{ing_id}")
+def update_amount(ing_id: int, body: AmountIn, db: Session = Depends(get_db)):
+    i = db.get(Ingredient, ing_id)
+    if not i:
+        raise HTTPException(404, "not found")
+    i.amount = (body.amount or "").strip() or None
     db.commit()
     return _out(i)
 
