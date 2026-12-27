@@ -1,5 +1,21 @@
 # ForifHackathon_2026
 
+냉털 + 레시피북 + 화구 (FORIF 2026-2 해커톤)
+
+## 서버 실행 (Windows PowerShell)
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r server\requirements.txt
+copy server\.env.example server\.env   # 키는 직접 입력, commit 금지
+cd server
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+```
+- 확인: http://localhost:8000/health , http://localhost:8000/docs
+
+## 앱 (mobile/)
+`EXPO_PUBLIC_API_URL=http://<노트북IP>:8000` 로 서버 주소 지정 (6단계에서 추가).
+
 ## 레시피 데이터 / RAG 모듈
 
 앱, FastAPI 및 SQLite 서비스 테이블은 다른 담당자의 범위입니다. 여기서는 공공 레시피 수집, 공통 JSONL 가공, 식재료 사전, 임베딩과 하이브리드 검색만 제공합니다. 공공 레시피의 `schedule_steps`는 항상 `[]`입니다.

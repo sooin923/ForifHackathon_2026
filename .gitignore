@@ -8,4 +8,6 @@ data/raw/
 data/index/
 data/embeddings.sqlite3*
 data/review/
-
+*.db
+node_modules/
+.expo/
