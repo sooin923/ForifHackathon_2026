@@ -2,4 +2,6 @@ fastapi
 uvicorn[standard]
 sqlalchemy
 python-dotenv
+google-genai>=2.3
+jsonschema
 -r ../requirements.txt
