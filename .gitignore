@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+data/raw/
+data/index/
+data/embeddings.sqlite3*
+data/review/
+
