@@ -330,18 +330,25 @@ search(query="간단한 국물 요리", have=[12, 31, 45], max_minutes=20, top_k
 {"recipe_ids": ["user_1", "mfds_123"], "burners": 2}
 ```
 
-`POST /schedules` 응답. start와 end는 시작 후 몇 분인지, burner는 화구 번호(불을 안 쓰면 null)이다.
+`POST /schedules` 응답. start와 end는 시작 후 몇 분인지, burner는 화구 번호(불을 안 쓰면 null)이다. `is_prep` 단계는 시각 없이 `prep`에 할 순서대로 담고, `items`에는 넣지 않는다.
 
 ```json
 {
   "total_minutes": 18,
+  "prep": [
+    {"recipe_id": "user_1", "step_no": 1, "description": "마늘 썰기", "minutes": 3, "needs_hands": true}
+  ],
   "items": [
     {"recipe_id": "user_1", "step_no": 2, "description": "물 끓이기", "start": 0, "end": 10, "burner": 1, "needs_hands": false}
   ]
 }
 ```
 
-`schedule_steps`가 비어 있거나 `minutes`, `uses_burner`, `needs_hands`, `is_prep` 중 null이 있으면 422 오류와 함께 해당 레시피나 단계 목록을 돌려준다.
+`schedule_steps`가 비어 있거나 `minutes`, `uses_burner`, `needs_hands`, `is_prep` 중 null이 있으면 422 오류와 함께 해당 레시피나 단계 목록을 돌려준다. 단계의 앞뒤 관계가 잘못됐을 때도 같다. `step_no`가 null이면 레시피 전체의 문제다.
+
+```json
+{"detail": {"message": "순서표를 만들 수 없습니다", "problems": [{"recipe_id": "mfds_123", "step_no": null, "reason": "schedule_steps가 비어 있습니다"}]}}
+```
 
 ### 조리 순서 계산 기준
 
@@ -358,9 +365,10 @@ search(query="간단한 국물 요리", have=[12, 31, 45], max_minutes=20, top_k
 | 3 | 2 |
 | null | 1 (2등급으로 봄) |
 
-- 기다린 시간: 단계가 끝난 뒤 그 결과물을 쓰는 단계가 시작할 때까지. 마지막 단계는 모든 요리가 끝날 때까지.
+- 기다린 시간: 단계가 끝난 뒤 그 결과물을 쓰는 단계가 시작할 때까지. 마지막 단계는 모든 요리가 끝날 때까지. 쓰는 단계가 여럿이면 그중 가장 늦게 시작하는 단계까지. `is_prep` 단계의 대기는 세지 않는다.
 - `is_prep` 단계는 불 켜기 전에 끝낸 것으로 보고 총 조리 시간에 넣지 않는다.
-- 동시에 쓰는 화구는 사용자가 고른 수 이하, `needs_hands` 단계는 한 번에 하나.
+- 동시에 쓰는 화구는 사용자가 고른 수 이하, `needs_hands` 단계는 한 번에 하나. 한 레시피 안에서 같은 `cookware`도 한 번에 하나(다른 레시피와는 도구를 따로 쓴다고 본다).
+- 점수가 같으면 총 조리 시간이 짧은 순서를 고른다.
 - `continuous_from`이 있는 단계는 그 앞 단계가 끝나는 즉시 같은 화구에서 시작한다.
 
 ---
