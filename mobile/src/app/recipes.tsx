@@ -6,6 +6,8 @@ import { RecipeContent, RecipeListEntry } from '@/components/recipe-content';
 import { IngredientIcon } from '@/components/ingredient-icon';
 import { api, errorMessage, recipeSource, type Recipe, type RecipeDraft, type RecipeSummary } from '@/lib/api';
 
+import { CATEGORIES, categoryOf, type Category } from '@/lib/recipe-category';
+
 type Filter = 'all' | 'public' | 'user';
 const emptyDraft: RecipeDraft = { title: '', ingredients: [{ name: '', amount: null, food_id: null }], steps: [{ order_no: 1, description: '' }], schedule_steps: [] };
 
@@ -13,6 +15,7 @@ export default function RecipesScreen() {
   const [recipes, setRecipes] = useState<RecipeSummary[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<Category | null>(null);
   const [limit, setLimit] = useState(30);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -40,7 +43,7 @@ export default function RecipesScreen() {
     finally { setLoading(false); }
   }, []);
   useFocusEffect(useCallback(() => { void load(); }, [load]));
-  const filtered = useMemo(() => recipes.filter(r => (filter === 'all' || (filter === 'user' ? recipeSource(r) === 'user' : recipeSource(r) !== 'user')) && r.title.toLowerCase().includes(query.trim().toLowerCase())), [recipes, filter, query]);
+  const filtered = useMemo(() => recipes.filter(r => (filter === 'all' || (filter === 'user' ? recipeSource(r) === 'user' : recipeSource(r) !== 'user')) && (category === null || categoryOf(r.category) === category) && r.title.toLowerCase().includes(query.trim().toLowerCase())), [recipes, filter, category, query]);
 
   async function openDetail(id: string) {
     setDetailId(id); setDetail(null); setDetailError(''); setDetailLoading(true);
@@ -80,7 +83,7 @@ export default function RecipesScreen() {
     setBusy(true); setWriteError('');
     try {
       const saved = await api.saveRecipe(payload);
-      setRegistering(false); setDraft(null); setFilter('user'); setQuery(''); setRagMode(false); setLimit(30);
+      setRegistering(false); setDraft(null); setFilter('user'); setCategory(null); setQuery(''); setRagMode(false); setLimit(30);
       await load(); await openDetail(saved.id);
     } catch (e) { setWriteError(errorMessage(e)); }
     finally { setBusy(false); }
@@ -102,6 +105,9 @@ export default function RecipesScreen() {
       </View> : <>
         <View style={ui.wrap}>
           {([['all', '전체'], ['public', '공공 레시피'], ['user', '내 레시피']] as const).map(([id, label]) => <Action key={id} label={label} selected={filter === id} onPress={() => { setFilter(id); setLimit(30); }} />)}
+        </View>
+        <View style={ui.wrap}>
+          {[null, ...CATEGORIES].map(c => <Action key={c ?? 'all'} label={c ?? '모든 분류'} selected={category === c} onPress={() => { setCategory(c); setLimit(30); }} />)}
         </View>
         <Field placeholder="메뉴명 검색" value={query} onChangeText={v => { setQuery(v); setLimit(30); }} />
         <Status loading={loading} error={error} retry={() => void load()} empty={!filtered.length ? '레시피가 없습니다.' : undefined} />
