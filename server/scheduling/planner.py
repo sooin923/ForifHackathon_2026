@@ -1,0 +1,301 @@
+"""조리 순서 계산. 기준은 README의 '조리 순서 계산 기준'.
+
+점수 = 총 조리 시간 + (단계가 끝난 뒤 기다린 시간 x 등급별 점수)의 합
+
+"각 단계가 몇 분 남았는가"를 하나의 상태로 보고, 1분씩 진행하며 점수가 가장 낮은
+길을 찾는다(A*). 1분이 지날 때 드는 점수는 1 + 그때 기다리는 결과물들의 등급 점수다.
+상태가 너무 많으면 유망한 상태만 남기는 방식(beam)으로 바꿔서 답을 낸다.
+"""
+from collections import defaultdict
+from heapq import heappop, heappush
+from itertools import count
+from math import gcd
+
+MAX_RECIPES = 2
+MAX_BURNERS = 3
+WAIT_SCORE = {1: 0, 2: 1, 3: 2, None: 1}
+REQUIRED_FIELDS = ("minutes", "uses_burner", "needs_hands", "is_prep")
+
+MAX_STATES = 60_000  # 최적해 탐색에서 살펴볼 최대 상태 수
+BEAM_WIDTH = 300
+NOT_STARTED = -1
+
+
+class ScheduleError(ValueError):
+    """순서표를 만들 수 없는 입력. problems는 [{recipe_id, step_no, reason}]."""
+
+    def __init__(self, problems):
+        super().__init__(problems)
+        self.problems = problems
+
+
+def make_schedule(recipes, burners):
+    """recipes: {recipe_id: schedule_steps}. README의 POST /schedules 응답을 반환한다."""
+    if not 1 <= len(recipes) <= MAX_RECIPES:
+        raise ValueError(f"메뉴는 1~{MAX_RECIPES}개여야 합니다")
+    if not 1 <= burners <= MAX_BURNERS:
+        raise ValueError(f"화구 수는 1~{MAX_BURNERS}이어야 합니다")
+    problems = [p for recipe_id, steps in recipes.items() for p in _check(recipe_id, steps)]
+    if problems:
+        raise ScheduleError(problems)
+
+    prep = [
+        {"recipe_id": recipe_id, "step_no": s["step_no"], "description": s["description"],
+         "minutes": s["minutes"], "needs_hands": s["needs_hands"]}
+        for recipe_id, steps in recipes.items()
+        for s in _in_dependency_order(steps) if s["is_prep"]
+    ]
+    kitchen = _Kitchen(recipes, burners)
+    starts = kitchen.solve()
+    if starts is None:
+        raise ScheduleError([
+            {"recipe_id": r, "step_no": None, "reason": "조건을 모두 지키는 순서가 없습니다"}
+            for r in recipes])
+
+    items = [
+        {"recipe_id": recipe_id, "step_no": s["step_no"], "description": s["description"],
+         "start": start, "end": start + s["minutes"], "burner": None,
+         "needs_hands": s["needs_hands"]}
+        for (recipe_id, s), start in zip(kitchen.steps, starts)
+    ]
+    kitchen.assign_burners(items)
+    items.sort(key=lambda i: (i["start"], i["end"]))
+    return {"total_minutes": max((i["end"] for i in items), default=0), "prep": prep, "items": items}
+
+
+def _check(recipe_id, steps):
+    def problem(step_no, reason):
+        return {"recipe_id": recipe_id, "step_no": step_no, "reason": reason}
+
+    if not steps:
+        return [problem(None, "schedule_steps가 비어 있습니다")]
+    by_no = {s["step_no"]: s for s in steps}
+    problems = []
+    for s in steps:
+        no = s["step_no"]
+        missing = [f for f in REQUIRED_FIELDS if s[f] is None]
+        if missing:
+            problems.append(problem(no, f"값이 없습니다: {', '.join(missing)}"))
+            continue
+        if s["minutes"] < 1:
+            problems.append(problem(no, "minutes는 1 이상이어야 합니다"))
+        if any(d not in by_no for d in s["depends_on"]):
+            problems.append(problem(no, "depends_on이 없는 단계를 가리킵니다"))
+        elif s["is_prep"] and (s["uses_burner"] or any(not by_no[d]["is_prep"] for d in s["depends_on"])):
+            problems.append(problem(no, "is_prep 단계는 불을 쓰거나 조리 단계에 의존할 수 없습니다"))
+        before = s["continuous_from"]
+        if before is not None:
+            b = by_no.get(before)
+            if (b is None or before not in s["depends_on"] or not b["uses_burner"]
+                    or not s["uses_burner"] or b["cookware"] != s["cookware"]):
+                problems.append(problem(
+                    no, "continuous_from은 depends_on에 있고 같은 도구로 화구를 쓰는 단계여야 합니다"))
+    if not problems and _in_dependency_order(steps) is None:
+        problems.append(problem(None, "단계의 앞뒤 관계가 서로 맞물려 있습니다"))
+    return problems
+
+
+def _in_dependency_order(steps):
+    """앞 단계가 먼저 오도록 정렬한다. 순환하면 None."""
+    done, ordered, left = set(), [], sorted(steps, key=lambda s: s["step_no"])
+    while left:
+        ready = next((s for s in left if done.issuperset(s["depends_on"])), None)
+        if ready is None:
+            return None
+        left.remove(ready)
+        ordered.append(ready)
+        done.add(ready["step_no"])
+    return ordered
+
+
+class _Kitchen:
+    """is_prep을 뺀 단계들과, 그 사이의 제약."""
+
+    def __init__(self, recipes, burners):
+        self.burners = burners
+        self.steps = [(r, s) for r, steps in recipes.items()
+                      for s in _in_dependency_order(steps) if not s["is_prep"]]
+        index = {(r, s["step_no"]): i for i, (r, s) in enumerate(self.steps)}
+        n = len(self.steps)
+        self.needs = [[index[r, d] for d in s["depends_on"] if (r, d) in index] for r, s in self.steps]
+        self.used_by = [[j for j in range(n) if i in self.needs[j]] for i in range(n)]
+        self.continues = [index.get((r, s["continuous_from"])) for r, s in self.steps]
+        # 모든 시간이 5의 배수면 5분 단위로 계산해도 결과가 같다
+        self.unit = gcd(*(s["minutes"] for _, s in self.steps)) or 1
+        self.minutes = [s["minutes"] // self.unit for _, s in self.steps]
+        self.hands = [bool(s["needs_hands"]) for _, s in self.steps]
+        self.burner = [bool(s["uses_burner"]) for _, s in self.steps]
+        self.tool = [(r, s["cookware"]) if s["cookware"] else None for r, s in self.steps]
+        self.clash = [  # 손이나 도구가 겹쳐 동시에 할 수 없는 단계들 (비트)
+            sum(1 << j for j in range(n) if j != i and (
+                (self.hands[i] and self.hands[j]) or (self.tool[i] and self.tool[i] == self.tool[j])))
+            for i in range(n)]
+        self.wait = [WAIT_SCORE[s["wait_level"]] for _, s in self.steps]
+        self.tail = [0] * n  # 이 단계가 끝난 뒤에도 꼭 필요한 최소 시간
+        for i in reversed(range(n)):
+            self.tail[i] = max((self.minutes[j] + self.tail[j] for j in self.used_by[i]), default=0)
+
+    def solve(self):
+        """단계별 시작 시각(분). 가능한 순서가 없으면 None."""
+        if not self.steps:
+            return []
+        path, finished = self._search_best()
+        if path is None and not finished:
+            path = self._search_beam()
+        if path is None:
+            return None
+        starts = [0] * len(self.steps)
+        for time, started in path:
+            for i in started:
+                starts[i] = time * self.unit
+        return starts
+
+    # 비용은 (점수, 시간). 점수가 같으면 빨리 끝나는 쪽을 고른다.
+
+    def _search_best(self):
+        first = (NOT_STARTED,) * len(self.steps)
+        parents = {first: None}
+        costs = {first: (0, 0)}
+        closed = set()
+        heap = [(self._at_least(first), 0, first)]
+        while heap:
+            _, _, state = heappop(heap)
+            if state in closed:
+                continue
+            if not any(state):
+                path = []
+                while parents[state] is not None:
+                    state, started = parents[state]
+                    path.append((costs[state][1], started))
+                return path, True
+            closed.add(state)
+            if len(closed) > MAX_STATES:
+                return None, False
+            score, time = costs[state]
+            for started, after, passed, added in self._moves(state):
+                cost = (score + added, time + passed)
+                if after not in costs or cost < costs[after]:
+                    costs[after] = cost
+                    parents[after] = (state, started)
+                    left = self._at_least(after)
+                    # 남은 시간이 짧은 상태를 먼저 봐서 동점일 때 빨리 끝낸다
+                    heappush(heap, ((cost[0] + left[0], cost[1] + left[1]), -cost[1], after))
+        return None, True
+
+    def _search_beam(self):
+        first = (NOT_STARTED,) * len(self.steps)
+        # 시각마다 {상태: (점수, 직전 (시각, 상태), 그때 시작한 단계)}
+        layers = defaultdict(dict, {0: {first: (0, None, ())}})
+        best = None  # (점수, 시각, 상태)
+        for time in count():
+            if time > max(layers):
+                break
+            if time not in layers:
+                continue
+            layer = layers[time]
+            ranked = sorted((entry[0] + self._at_least(state)[0], state) for state, entry in layer.items())
+            for expected, state in ranked[:BEAM_WIDTH]:
+                if best is not None and expected >= best[0]:
+                    break
+                for started, after, passed, added in self._moves(state):
+                    score, then = layer[state][0] + added, time + passed
+                    known = layers[then].get(after)
+                    if known is None or score < known[0]:
+                        layers[then][after] = (score, (time, state), started)
+                        if not any(after) and (best is None or (score, then) < best[:2]):
+                            best = (score, then, after)
+        if best is None:
+            return None
+        path, at = [], best[1:]
+        while at is not None:
+            _, before, started = layers[at[0]][at[1]]
+            if before is not None:
+                path.append((before[0], started))
+            at = before
+        return path
+
+    def _at_least(self, state):
+        """끝날 때까지 최소한 더 드는 (점수, 시간). 실제보다 크게 잡으면 안 된다."""
+        time = hands = burner = done_wait = 0
+        for i, left in enumerate(state):
+            if left == 0:
+                if not self.used_by[i]:
+                    done_wait += self.wait[i]  # 완성된 요리는 끝까지 기다린다
+                continue
+            if left == NOT_STARTED:
+                left = self.minutes[i]
+            time = max(time, left + self.tail[i])
+            if self.hands[i]:
+                hands += left
+            if self.burner[i]:
+                burner += left
+        time = max(time, hands, -(-burner // self.burners))
+        return time * (1 + done_wait), time
+
+    def _moves(self, state):
+        """(지금 시작한 단계, 다음 상태, 지난 시간, 더해진 점수)들."""
+        active = used = 0  # 하고 있는 단계들(비트), 쓰고 있는 화구 수
+        ready, forced = [], []
+        for i, left in enumerate(state):
+            if left > 0:
+                active |= 1 << i
+                used += self.burner[i]
+            elif left == NOT_STARTED:
+                before = self.continues[i]
+                must = before is not None and state[before] == 0  # 방금 끝났으니 바로 이어야 함
+                if all(state[d] == 0 for d in self.needs[i]):
+                    (forced if must else ready).append(i)
+                elif must:
+                    return
+        for i in forced:
+            if not self._fits(i, active, used):
+                return
+            active |= 1 << i
+            used += self.burner[i]
+
+        choices = [(tuple(forced), active, used)]
+        for i in ready:
+            choices += [(started + (i,), a | 1 << i, u + self.burner[i])
+                        for started, a, u in choices if self._fits(i, a, u)]
+        for started, active, used in choices:
+            if not active:
+                continue
+            after = list(state)
+            for i in started:
+                after[i] = self.minutes[i]
+            per_minute = 1
+            for i, left in enumerate(after):
+                if left == 0 and self.wait[i] and (
+                        not self.used_by[i]
+                        or any(after[j] == NOT_STARTED for j in self.used_by[i])):
+                    per_minute += self.wait[i]
+            # 새로 시작할 수 있는 단계가 없으면 다음에 하나 끝날 때까지 건너뛴다
+            if any(after[i] == NOT_STARTED and self._fits(i, active, used) for i in ready):
+                passed = 1
+            else:
+                passed = min(left for left in after if left > 0)
+            yield (started, tuple(left - passed if left > 0 else left for left in after),
+                   passed, per_minute * passed)
+
+    def _fits(self, i, active, used):
+        return not self.clash[i] & active and used + self.burner[i] <= self.burners
+
+    def assign_burners(self, items):
+        """화구 번호를 붙인다. 이어서 하는 단계는 반드시, 같은 도구는 되도록 쓰던 화구에 둔다."""
+        free_at = [0] * self.burners
+        last = {}
+        order = sorted((i for i in range(len(items)) if self.burner[i]),
+                       key=lambda i: (items[i]["start"], self.continues[i] is None))
+        for i in order:
+            item = items[i]
+            if self.continues[i] is not None:
+                burner = items[self.continues[i]]["burner"] - 1
+            else:
+                free = [b for b in range(self.burners) if free_at[b] <= item["start"]]
+                burner = last.get(self.tool[i])
+                if burner not in free:
+                    burner = free[0]
+            free_at[burner] = item["end"]
+            if self.tool[i]:
+                last[self.tool[i]] = burner
+            item["burner"] = burner + 1
