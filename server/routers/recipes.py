@@ -1,18 +1,19 @@
 import logging
 from typing import List, Literal, Optional
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from db import get_db
+from db import SessionLocal, get_db
 from models import (Food, Recipe, RecipeIngredient, RecipeStep, ScheduleStep,
                     StepDependency, Ingredient)
 from foods import find_food_id
+from recipe_rag.schedule_service import convert_recipe
 from routers import search
 from routers.schedules import scheduled_ids
 from scheduling import check_steps
 
 router = APIRouter()
-log = logging.getLogger(__name__)
+log = logging.getLogger("uvicorn.error")
 
 
 class IngIn(BaseModel):
@@ -136,8 +137,38 @@ def _problems(db: Session, body: RecipeIn) -> List[str]:
     return out
 
 
+def _add_schedule(db: Session, rid: str, steps: List[SchedIn]):
+    sched = {}
+    for s in steps:
+        sched[s.step_no] = ScheduleStep(recipe_id=rid, step_no=s.step_no, description=s.description,
+                            minutes=s.minutes, minutes_estimated=_i(s.minutes_estimated),
+                            uses_burner=_i(s.uses_burner),
+                            cookware=s.cookware, needs_hands=_i(s.needs_hands),
+                            is_prep=_i(s.is_prep), wait_level=s.wait_level)
+        db.add(sched[s.step_no])
+    db.flush()
+    # 앞 단계 행이 모두 생긴 뒤에 연결해야 FK가 통과한다
+    for s in steps:
+        sched[s.step_no].continuous_from = s.continuous_from
+        for d in set(s.depends_on):
+            db.add(StepDependency(recipe_id=rid, step_no=s.step_no, depends_on=d))
+
+
+def make_schedule_steps(recipe: dict):
+    """저장된 레시피의 조리 단계로 순서표 단계를 만들어 넣는다. 실패하면 has_schedule이 false로 남는다."""
+    rid = recipe["id"]
+    try:
+        steps = [SchedIn(**s) for s in convert_recipe(recipe)]
+        with SessionLocal() as db:
+            if db.get(Recipe, rid) and not db.query(ScheduleStep).filter_by(recipe_id=rid).first():
+                _add_schedule(db, rid, steps)
+                db.commit()
+    except Exception as e:
+        log.warning("schedule conversion failed for %s: %r", rid, e)
+
+
 @router.post("/recipes", status_code=201)
-def save_recipe(body: RecipeIn, db: Session = Depends(get_db)):
+def save_recipe(body: RecipeIn, background: BackgroundTasks, db: Session = Depends(get_db)):
     problems = _problems(db, body)
     if problems:
         raise HTTPException(422, "레시피를 저장할 수 없습니다\n" + "\n".join(problems))
@@ -157,24 +188,14 @@ def save_recipe(body: RecipeIn, db: Session = Depends(get_db)):
                                 else find_food_id(db, i.name)))
     for s in body.steps:
         db.add(RecipeStep(recipe_id=rid, order_no=s.order_no, description=s.description))
-    sched = {}
-    for s in body.schedule_steps:
-        sched[s.step_no] = ScheduleStep(recipe_id=rid, step_no=s.step_no, description=s.description,
-                            minutes=s.minutes, minutes_estimated=_i(s.minutes_estimated),
-                            uses_burner=_i(s.uses_burner),
-                            cookware=s.cookware, needs_hands=_i(s.needs_hands),
-                            is_prep=_i(s.is_prep), wait_level=s.wait_level)
-        db.add(sched[s.step_no])
-    db.flush()
-    # 앞 단계 행이 모두 생긴 뒤에 연결해야 FK가 통과한다
-    for s in body.schedule_steps:
-        sched[s.step_no].continuous_from = s.continuous_from
-        for d in set(s.depends_on):
-            db.add(StepDependency(recipe_id=rid, step_no=s.step_no, depends_on=d))
+    _add_schedule(db, rid, body.schedule_steps)
     db.commit()
     out = _recipe_json(db, r)
     try:
         search.add_recipe(out)
     except Exception as e:  # 색인 실패해도 저장 유지
         log.warning("add_recipe failed: %r", e)
+    # 직접 입력했거나 분석 결과의 조리 단계를 고친 경우. 오래 걸려서 응답을 보낸 뒤에 만든다
+    if body.steps and not body.schedule_steps:
+        background.add_task(make_schedule_steps, out)
     return out
