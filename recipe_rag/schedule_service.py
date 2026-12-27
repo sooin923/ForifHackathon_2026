@@ -16,7 +16,7 @@ from copy import deepcopy
 from .config import ROOT, load_env, required
 from .schedule import normalize_generated_schedule, steps_hash, validate_schedule
 
-RULES = ROOT / 'STEP_RULES.md'
+RULES = ROOT / 'docs' / 'STEP_RULES.md'
 DEFAULT_MODEL = 'gpt-6-luna'
 
 
@@ -223,7 +223,7 @@ def convert_recipe_details(recipe, *, model=None, reasoning_effort='low', reques
     Raises ValueError on invalid input/output, FatalApiError on authorization/network errors,
     or RuntimeError on exhausted transient API errors. Null non-time fields are preserved;
     has_schedule is false when the scheduler cannot use the resulting steps.
-    No dataset/checkpoint/DB is accessed. Only STEP_RULES.md and environment are read.
+    No dataset/checkpoint/DB is accessed. Only docs/STEP_RULES.md and environment are read.
     """
     parsed = _prepare_single_recipe(recipe)
     if reasoning_effort not in ('none', 'low', 'medium', 'high', 'omit'):

@@ -195,4 +195,4 @@ F05, F06, F07, R11, C07, C08, C10, C11은 현재 명세만으로 모든 요구�
 - [README.md](../README.md): 프로젝트 개요 및 실행 방법
 - [SCHEMA.md](SCHEMA.md): 데이터 구조 및 API 명세
 - [SCHEDULING.md](SCHEDULING.md): 레시피 데이터 및 조리 순서 계산 기준
-- [STEP_RULES.md](../STEP_RULES.md): 조리 순서 계산용 단계 변환 규칙
+- [STEP_RULES.md](STEP_RULES.md): 조리 순서 계산용 단계 변환 규칙

@@ -70,7 +70,7 @@ python -m recipe_rag.validate
 
 ### 시연용 조리단계 변환
 
-아래 [조리단계 변환 기준](#조리단계-변환-기준-steps---schedule_steps)을 AI 프롬프트용으로 `STEP_RULES.md`에 별도로 제공합니다. 기존에 변환한 시연용 5개만 JSONL에 병합하며, 원문 `steps`, 레시피 ID, `cooking_time` 등 다른 필드는 수정하지 않습니다. `prepare`를 다시 실행한 경우에도 원문 해시와 선택된 5개 ID가 같으면 아래 명령으로 변환 결과를 재적용할 수 있습니다.
+아래 [조리단계 변환 기준](#조리단계-변환-기준-steps---schedule_steps)을 AI 프롬프트용으로 `docs/STEP_RULES.md`에 별도로 제공합니다. 기존에 변환한 시연용 5개만 JSONL에 병합하며, 원문 `steps`, 레시피 ID, `cooking_time` 등 다른 필드는 수정하지 않습니다. `prepare`를 다시 실행한 경우에도 원문 해시와 선택된 5개 ID가 같으면 아래 명령으로 변환 결과를 재적용할 수 있습니다.
 
 ```powershell
 python -m recipe_rag.schedule
@@ -135,7 +135,7 @@ python -m unittest discover -s tests -v
 원문 조리단계(`steps`)를 순서표용 단계(`schedule_steps`)로 바꾸는 기준이다.
 **이 기준 전체**를 AI 프롬프트에 그대로 넣고, 결과는 "5. 예시"의 JSON 형식으로만 받는다. `steps` 원문은 고치지 않는다.
 
-> 변환 코드가 실제로 읽는 파일은 루트의 `STEP_RULES.md`다. 이 기준을 고치면 `STEP_RULES.md`에도 똑같이 반영한다.
+> 변환 코드가 실제로 읽는 파일은 `docs/STEP_RULES.md`다. 이 기준을 고치면 해당 파일에도 똑같이 반영한다.
 > `STEP_RULES.md`가 바뀌면 이전 규칙의 중간 결과를 보존하되 새 규칙으로 다시 변환한다. 변환이 돌아가는 중에는 고치지 않는다.
 
 ### 1. 단계 쪼개기
