@@ -750,5 +750,9 @@
   {
     "synonym": "녹말물",
     "food_id": 420
+  },
+  {
+    "synonym": "생연어",
+    "food_id": 216
   }
 ]
